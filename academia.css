@@ -23,7 +23,8 @@
 #academia-progreso-texto {
   font-weight: 750;
 }
-#academia-progreso {
+#academia-progreso,
+#academia-movimientos-marcador {
   width: 100%;
   height: 11px;
   border: 0;
@@ -301,6 +302,57 @@
   bottom: 2px;
 }
 .academia-guia-enlace { margin-top: 16px; }
+#academia-movimientos-entrar { margin-top: 18px; }
+.academia-etapas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 18px 0 0;
+  list-style: none;
+}
+.academia-etapas a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 80px;
+  padding: 11px 13px;
+  border: 1px solid var(--panel-rule);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--panel-ink);
+}
+.academia-etapas a.siguiente {
+  border-color: var(--purple);
+  background: #f2ecfc;
+}
+.academia-etapas a:hover { border-color: var(--purple-dark); }
+.academia-etapas .academia-icono-pieza { flex: none; }
+.academia-etapa-titulo { font: 800 1.2rem/1.25 var(--heading); }
+.academia-etapa-puntos {
+  display: block;
+  margin-top: 4px;
+  color: var(--panel-muted);
+  font: 650 .92rem/1.35 var(--body);
+}
+.academia-ruta-etapa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: #f2ecfc;
+  color: var(--purple-dark);
+  font-weight: 750;
+}
+@media (max-width: 795px) {
+  .academia-etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 490px) {
+  .academia-etapas { grid-template-columns: minmax(0, 1fr); }
+}
 .academia-volver {
   display: flex;
   flex-wrap: wrap;

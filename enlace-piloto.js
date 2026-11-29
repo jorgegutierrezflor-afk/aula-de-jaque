@@ -11,7 +11,7 @@
     return;
   }
 
-  const visitas = { clase: "clase/#retos", torneos: "clase/#torneos", problemas: "problemas/" };
+  const visitas = { clase: "clase/#retos", aleatorias: "clase/#aleatorias", torneos: "clase/#torneos", problemas: "problemas/" };
   for (const link of document.querySelectorAll("[data-piloto-destino]")) {
     const destino = link.dataset.pilotoDestino;
     const target = Object.hasOwn(visitas, destino) ? new URL(visitas[destino], portal) : new URL(portal);
@@ -24,7 +24,10 @@
   for (const tile of document.querySelectorAll("[data-piloto-tarjeta]")) {
     tile.dataset.availability = "disponible";
     tile.querySelector(".module-status").textContent = "Con tu código";
-    const actions = { perfil: "Abrir mi perfil", tienda: "Abrir la tienda", clase: "Ver mi clase", torneos: "Abrir torneos" };
+    const actions = {
+      perfil: "Abrir mi perfil", tienda: "Abrir la tienda", clase: "Ver mi clase",
+      aleatorias: "Buscar partida", torneos: "Abrir torneos",
+    };
     const action = actions[tile.dataset.pilotoTarjeta];
     if (action) tile.querySelector(".module-action").textContent = action + " →";
   }

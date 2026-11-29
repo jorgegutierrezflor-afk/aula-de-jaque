@@ -3,6 +3,7 @@ import { catalogue } from "./catalogo.mjs";
 import { handlePartidas, mantenimientoPartidas } from "./partidas.mjs";
 import { handleClase, puntosDeClase } from "./clase.mjs";
 import { handleProblemas } from "./problemas.mjs";
+import { handleAleatoria } from "./aleatoria.mjs";
 
 const rules = ["leccion", "minijuego", "partida", "victoria", "reto", "etapa"];
 const activities = [
@@ -368,6 +369,9 @@ async function serve(request, env, url) {
   }
   if (path === "/api/partidas" || path.startsWith("/api/partidas/")) {
     return await handlePartidas(request, db, actor, context) ?? notFound();
+  }
+  if (path === "/api/aleatoria" || path.startsWith("/api/aleatoria/")) {
+    return await handleAleatoria(request, db, actor, context) ?? notFound();
   }
   if (path === "/api/problemas" || path.startsWith("/api/problemas/")) {
     return await handleProblemas(request, db, actor, context) ?? notFound();

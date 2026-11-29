@@ -7,6 +7,7 @@
   const lessonView = byId("leccion");
   if (!academy || !overview || !lessonView) return;
   const guide = byId("guia");
+  const movementView = byId("movimientos");
   const piecePath = document.getElementById("aprende").dataset.piezas || "assets/piezas/";
 
   const practice = byId("practica");
@@ -19,6 +20,12 @@
     { title: "Reglas de juego", color: "orange", lessons: ["capturas", "jaque", "mate", "movimientos-especiales"] },
     { title: "Estrategia y partida", color: "green", lessons: ["estrategias", "primeras-partidas"] },
   ];
+  const movementIds = units[0].lessons;
+  const captures = academy.capturasDePiezas;
+  const progressIds = [...ids, ...Object.keys(captures)];
+  const captureKey = (id) => "captura-" + id;
+  const movementLink = (id) => "#aprende?movimientos&leccion=" + id;
+  const exerciseCount = (id) => academy.lessons[id]?.activities.length ?? 1;
   const symbols = {
     peon: "♟", torre: "♜", alfil: "♝", caballo: "♞", dama: "♛", rey: "♚",
     capturas: "×", jaque: "♔", mate: "♚", "movimientos-especiales": "↔", estrategias: "✦", "primeras-partidas": "⚑",
@@ -40,6 +47,9 @@
   let lesson;
   let step = 0;
   let passed = false;
+  let movementRoute = false;
+  let replay = false;
+  let rounds = [];
 
   async function academyRequest(path = "", body) {
     const options = { cache: "no-store", credentials: "same-origin" };
@@ -123,25 +133,69 @@
     }
   }
 
+  function renderMovementPath() {
+    const list = byId("movimientos-etapas");
+    for (const [index, id] of movementIds.entries()) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = movementLink(id);
+      addPiece(link, symbols[id], "academia-icono-pieza");
+      const stage = addText(link, "span", "academia-etapa-titulo", `${index + 1}. ${academy.lessons[id].title}`);
+      addText(stage, "small", "academia-etapa-puntos", "").dataset.pieza = id;
+      item.append(link);
+      list.append(item);
+    }
+  }
+
+  function pointsFor(id) {
+    const moves = progress.completed.has(id) ? exerciseCount(id) : progress.resumes.get(id) ?? 0;
+    return moves + Number(progress.completed.has(captureKey(id)));
+  }
+
+  function refreshMovementPath() {
+    const maximum = movementIds.reduce((sum, id) => sum + exerciseCount(id) + 1, 0);
+    const points = movementIds.reduce((sum, id) => sum + pointsFor(id), 0);
+    const meter = byId("movimientos-marcador");
+    meter.max = maximum;
+    meter.value = points;
+    byId("movimientos-puntos").textContent = `${points} de ${maximum} puntos`;
+    const next = movementIds.find((id) => !progress.completed.has(captureKey(id)));
+    for (const status of movementView.querySelectorAll("[data-pieza].academia-etapa-puntos")) {
+      const { pieza: id } = status.dataset;
+      const score = pointsFor(id);
+      const done = progress.completed.has(captureKey(id));
+      const label = done ? "Completada" : id === next ? "Siguiente pieza" : "Por practicar";
+      status.textContent = `${label} · ${score} de ${exerciseCount(id) + 1} puntos`;
+      status.closest("a").classList.toggle("siguiente", id === next);
+    }
+    const start = byId("movimientos-entrar");
+    start.href = movementLink(next || movementIds[0]);
+    start.textContent = !next ? "Volver al peón" : next === "peon" && points === 0
+      ? "Empezar con el peón" : "Continuar con " + academy.lessons[next].title.toLowerCase();
+    if (movementRoute && lesson) {
+      byId("puntos-pieza").textContent = `${pointsFor(lesson.id)} de ${exerciseCount(lesson.id) + 1} puntos en esta pieza`;
+    }
+  }
+
   function storeProgress(saved) {
     if (!Array.isArray(saved?.completed) || !saved.resumes || typeof saved.resumes !== "object") {
       throw new Error("No se pudo leer el avance.");
     }
-    for (const id of ids) {
+    for (const id of progressIds) {
       if (saved.completed.includes(id)) {
         progress.completed.add(id);
         progress.resumes.delete(id);
       }
       const index = saved.resumes?.[id];
       if (!progress.completed.has(id) && Number.isInteger(index) &&
-          index > 0 && index < academy.lessons[id].activities.length) {
+          index > 0 && index < exerciseCount(id)) {
         progress.resumes.set(id, Math.max(index, progress.resumes.get(id) ?? 0));
       }
     }
   }
 
   function refreshProgress() {
-    const count = progress.completed.size;
+    const count = ids.filter((id) => progress.completed.has(id)).length;
     const meter = byId("progreso");
     meter.max = ids.length;
     meter.value = count;
@@ -159,6 +213,7 @@
       status.textContent = label[tag];
       status.dataset.estado = tag;
     }
+    refreshMovementPath();
   }
 
   function showMessage(region, message, tone = "") {
@@ -304,6 +359,17 @@
     node.setAttribute("aria-label", `${label}, ${note}`);
   }
 
+  function showCapture(activity, entries, destination) {
+    const start = entries.find(({ value }) => value === activity.origen);
+    const sprite = start.node.querySelector(".academia-pieza-tablero");
+    const captured = destination.node.querySelector(".academia-pieza-tablero");
+    captured?.remove();
+    if (sprite) destination.node.prepend(sprite);
+    start.node.classList.remove("academia-pista-casilla", "academia-casilla-con-pieza");
+    start.label = `${start.value}, vacía`;
+    destination.label = `${destination.value}, ${activity.board.pieces[activity.origen].description}`;
+  }
+
   function renderActivity(activity, host, message, onSuccess, verify) {
     host.replaceChildren();
     showMessage(message, "");
@@ -348,6 +414,7 @@
         }
 
         solved = true;
+        if (activity.origen) showCapture(activity, entries, entry);
         for (const option of entries) {
           markAnswer(option, option === entry ? "correct" : "", board);
           option.node.setAttribute("aria-disabled", "true");
@@ -359,19 +426,18 @@
   }
 
   function renderQuestion(focus = false) {
-    const leccionId = lesson.id;
-    const paso = step;
-    const total = lesson.activities.length;
-    const activity = lesson.activities[step];
+    const total = rounds.length;
+    const { activity, leccionId, paso } = rounds[step];
     passed = false;
     practice.hidden = false;
     result.hidden = true;
     nextButton.hidden = true;
-    byId("ronda").textContent = `Actividad ${step + 1} de ${total}`;
+    const phase = movementRoute ? (activity.origen ? "Captura · " : "Movimiento · ") : "";
+    byId("ronda").textContent = `${phase}Actividad ${step + 1} de ${total}`;
     const question = byId("pregunta");
     question.textContent = activity.prompt;
     question.tabIndex = -1;
-    const verify = progress.completed.has(leccionId) ? null : async (respuesta) => {
+    const verify = replay || progress.completed.has(leccionId) ? null : async (respuesta) => {
       const checked = await academyRequest("/respuestas", { leccionId, paso, respuesta });
       if (checked) {
         storeProgress(checked.progreso);
@@ -381,7 +447,8 @@
     };
     renderActivity(activity, byId("respuestas"), byId("mensaje"), () => {
       passed = true;
-      nextButton.textContent = step + 1 === total ? "Ver resultado" : "Siguiente actividad";
+      nextButton.textContent = step + 1 === total ? "Ver resultado" :
+        movementRoute && rounds[step + 1].activity.origen ? "Practicar la captura" : "Siguiente actividad";
       nextButton.hidden = false;
       nextButton.focus();
     }, verify);
@@ -392,7 +459,7 @@
     practice.hidden = true;
     result.hidden = false;
     let summary = "Has completado esta lección. Puedes practicar de nuevo o elegir otra lección.";
-    if (progress.completed.size === ids.length && ids.length > starterIds.length) {
+    if (ids.every((id) => progress.completed.has(id))) {
       summary = `Has completado las ${ids.length} lecciones y conseguido la insignia Itinerario completado. Puedes volver a practicar cuando quieras.`;
     } else if (starterIds.includes(lesson.id) && starterIds.every((id) => progress.completed.has(id))) {
       summary = "Has completado las tres primeras lecciones y conseguido la insignia Primeros pasos. Sigue descubriendo el ajedrez.";
@@ -402,13 +469,29 @@
     const id = ids[ids.indexOf(lesson.id) + 1];
     link.href = id ? `#aprende?leccion=${id}` : "#aprende";
     link.textContent = id ? "Siguiente lección" : "Volver a la academia";
+    if (movementRoute) {
+      const next = movementIds[movementIds.indexOf(lesson.id) + 1];
+      byId("resultado-texto").textContent = `¡Ya sabes mover y capturar con esta pieza! Has reunido sus ${exerciseCount(lesson.id) + 1} puntos.`;
+      link.href = next ? movementLink(next) : "#aprende?movimientos";
+      link.textContent = next ? "Siguiente pieza · " + academy.lessons[next].title : "Ver mi recorrido";
+    }
     if (focus) byId("resultado-titulo").focus();
   }
 
   function renderLesson(id, focus) {
     lesson = academy.lessons[id];
+    replay = false;
+    rounds = lesson.activities.map((activity, paso) => ({ activity, leccionId: id, paso }));
+    if (movementRoute) rounds.push({ activity: captures[captureKey(id)], leccionId: captureKey(id), paso: 0 });
     overview.hidden = true;
     lessonView.hidden = false;
+    byId("ruta-etapa").hidden = !movementRoute;
+    byId("regresar").href = movementRoute ? "#aprende?movimientos" : "#aprende";
+    byId("regresar-texto").textContent = movementRoute ? "Todas las piezas" : "Todas las lecciones";
+    if (movementRoute) {
+      byId("ruta-numero").textContent = `Pieza ${movementIds.indexOf(id) + 1} de ${movementIds.length}`;
+      refreshMovementPath();
+    }
     byId("titulo").textContent = lesson.title;
     byId("intro").textContent = lesson.summary;
     const reading = byId("explicacion");
@@ -433,9 +516,15 @@
     }
     byId("ejemplo-consigna").textContent = lesson.example.prompt;
     renderActivity(lesson.example, byId("ejemplo-cuerpo"), byId("ejemplo-mensaje"));
-    step = progress.resumes.get(id) ?? 0;
-    if (progress.completed.has(id) && !progress.resumes.has(id)) renderResult();
-    else renderQuestion();
+    if (movementRoute) {
+      step = pointsFor(id);
+      if (step === rounds.length) renderResult();
+      else renderQuestion();
+    } else {
+      step = progress.resumes.get(id) ?? 0;
+      if (progress.completed.has(id) && !progress.resumes.has(id)) renderResult();
+      else renderQuestion();
+    }
     if (focus) byId("titulo").focus();
   }
 
@@ -462,6 +551,10 @@
     showMessage(byId("estado"), "");
     const query = new URLSearchParams(search);
     const showGuide = Boolean(guide && query.has("guia"));
+    const selected = query.get("leccion");
+    movementRoute = !showGuide && query.has("movimientos") && movementIds.includes(selected);
+    const showMovement = !showGuide && query.has("movimientos") && !movementRoute;
+    movementView.hidden = !showMovement;
     if (guide) guide.hidden = !showGuide;
     if (showGuide) {
       lesson = null;
@@ -471,7 +564,14 @@
       if (focus) guide.querySelector("h1").focus();
       return;
     }
-    const selected = query.get("leccion");
+    if (showMovement) {
+      lesson = null;
+      overview.hidden = true;
+      lessonView.hidden = true;
+      refreshMovementPath();
+      if (focus) movementView.querySelector("h1").focus();
+      return;
+    }
     if (ids.includes(selected)) {
       renderLesson(selected, focus);
       return;
@@ -484,7 +584,7 @@
 
   nextButton.addEventListener("click", () => {
     if (!lesson || !passed) return;
-    if (step + 1 === lesson.activities.length) renderResult(true);
+    if (step + 1 === rounds.length) renderResult(true);
     else {
       step += 1;
       renderQuestion(true);
@@ -492,6 +592,7 @@
   });
   byId("repetir").addEventListener("click", () => {
     if (!lesson) return;
+    replay = true;
     step = 0;
     renderQuestion(true);
   });
@@ -505,6 +606,7 @@
     window.AulaPresencia?.iniciar();
     storeProgress(saved);
     renderUnits();
+    renderMovementPath();
     refreshProgress();
     byId("estado").textContent = "";
     document.getElementById("aprende").hidden = false;

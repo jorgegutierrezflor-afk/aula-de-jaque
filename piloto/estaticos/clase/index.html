@@ -43,6 +43,7 @@
       </div>
       <nav class="clase-pestanas" aria-label="Sala de clase">
         <a href="#retos">Retos</a>
+        <a href="#aleatorias">Partida aleatoria</a>
         <a href="#torneos">Torneos</a>
         <a href="#clasificacion">Clasificación</a>
       </nav>
@@ -64,6 +65,26 @@
           <h2>Mis retos y partidas</h2>
           <ul class="clase-lista" id="clase-retos-lista"></ul>
         </article>
+      </section>
+
+      <section class="clase-panel clase-aleatorias" id="clase-aleatorias" aria-labelledby="clase-aleatorias-titulo" hidden>
+        <h2 id="clase-aleatorias-titulo">Partida aleatoria</h2>
+        <p>Busca a alguien de tu clase que haya elegido el mismo tiempo por jugador.</p>
+        <form id="clase-buscar-aleatoria" class="clase-formulario">
+          <label class="clase-campo">Tiempo para cada jugador
+            <select id="clase-aleatoria-tiempo">
+              <option value="5">5 minutos</option>
+              <option value="10" selected>10 minutos</option>
+              <option value="30">30 minutos</option>
+            </select>
+          </label>
+          <button class="button primary" id="clase-aleatoria-buscar" type="submit">Buscar partida</button>
+        </form>
+        <p id="clase-aleatoria-estado" role="status" aria-atomic="true"></p>
+        <div class="clase-acciones" id="clase-aleatoria-acciones">
+          <button class="button secondary" id="clase-aleatoria-cancelar" type="button" hidden>Cancelar búsqueda</button>
+          <a class="button primary" id="clase-aleatoria-partida" href="#retos" hidden>Abrir partida</a>
+        </div>
       </section>
 
       <section class="clase-columnas" id="clase-torneos" aria-label="Torneos" hidden>
@@ -109,18 +130,35 @@
             <div><strong id="clase-rival"></strong><span id="clase-color-rival"></span></div>
             <time id="clase-reloj-rival" role="timer" aria-label="Tiempo de tu compañero"></time>
           </div>
-          <p class="sr-only" id="clase-tablero-ayuda">Selecciona una pieza y después una de las casillas marcadas.</p>
+          <p class="clase-tablero-ayuda" id="clase-tablero-ayuda">Toca una de tus piezas. Las casillas verdes marcan dónde puede ir.</p>
           <div id="clase-tablero" class="clase-tablero" role="group" aria-label="Tablero de la partida" aria-describedby="clase-tablero-ayuda"></div>
           <div class="clase-jugador" id="clase-jugador-yo">
             <div><strong id="clase-yo"></strong><span id="clase-color-yo"></span></div>
             <time id="clase-reloj-yo" role="timer" aria-label="Tu tiempo"></time>
           </div>
+          <div class="clase-pista" id="clase-pista-panel" hidden>
+            <button class="button secondary" id="clase-pedir-pista" type="button">Pedir pista</button>
+            <span id="clase-pistas-restantes"></span>
+            <p id="clase-pista-comentario" role="status" aria-atomic="true"></p>
+          </div>
         </div>
         <aside class="clase-panel clase-chat" id="clase-chat" aria-labelledby="clase-chat-titulo">
           <h2 id="clase-chat-titulo">Chat de la partida</h2>
           <ol id="clase-mensajes" class="clase-mensajes" role="log" aria-relevant="additions text"></ol>
-          <p class="clase-chat-ayuda">Envía una frase o un emoji a tu compañero.</p>
-          <div id="clase-chat-opciones" class="clase-chat-opciones"></div>
+          <form id="clase-chat-form" class="clase-formulario clase-chat-form">
+            <label class="clase-campo" for="clase-chat-texto">Escribe un mensaje</label>
+            <div class="clase-chat-entrada">
+              <input id="clase-chat-texto" type="text" maxlength="140" autocomplete="off" required aria-describedby="clase-chat-ayuda">
+              <button class="button primary" id="clase-chat-enviar" type="submit">Enviar</button>
+            </div>
+            <p id="clase-chat-ayuda" class="clase-chat-ayuda">Habla de la partida. Evita compartir datos personales.</p>
+          </form>
+          <p id="clase-chat-estado" class="clase-chat-estado" role="status" aria-atomic="true"></p>
+          <div id="clase-chat-frases" class="clase-chat-opciones" aria-label="Frases rápidas"></div>
+          <details class="clase-emojis">
+            <summary>Emojis</summary>
+            <div id="clase-chat-opciones" class="clase-chat-opciones" aria-label="Emojis para enviar"></div>
+          </details>
         </aside>
       </div>
     </section>

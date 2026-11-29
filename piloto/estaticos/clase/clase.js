@@ -5,11 +5,17 @@
   const by = (name) => document.getElementById("clase-" + name);
   const piezas = { p: "peón", n: "caballo", b: "alfil", r: "torre", q: "dama", k: "rey" };
   const colores = { w: "Blancas", b: "Negras" };
-  const mensajes = {
-    hola: "¡Hola!", suerte: "¡Suerte!", bien: "¡Buena jugada!", gracias: "¡Gracias!",
-    revancha: "¿Otra partida?", saludo: "👋", sonrisa: "😊", aplauso: "👏", ajedrez: "♟️",
+  const frases = { hola: "¡Hola!", suerte: "¡Suerte!", bien: "¡Buena jugada!", gracias: "¡Gracias!", revancha: "¿Otra partida?" };
+  const emojis = {
+    saludo: ["👋", "Saludo"], sonrisa: ["😊", "Sonrisa"], aplauso: ["👏", "Aplauso"], ajedrez: ["♟️", "Peón"],
+    pulgar: ["👍", "Pulgar arriba"], estrella: ["⭐", "Estrella"], fuego: ["🔥", "Fuego"], trofeo: ["🏆", "Trofeo"],
+    medalla: ["🥇", "Medalla"], fiesta: ["🎉", "Fiesta"], confeti: ["🎊", "Confeti"], brillo: ["✨", "Brillo"],
+    idea: ["💡", "Idea"], pensar: ["🤔", "Pensando"], ojos: ["👀", "Mirada"], sorpresa: ["😮", "Sorpresa"],
+    risa: ["😄", "Risa"], guino: ["😉", "Guiño"], lentes: ["😎", "Gafas de sol"], corazon: ["💚", "Corazón verde"],
+    choque: ["🙌", "Choca esos cinco"], fuerza: ["💪", "Fuerza"], mano: ["🤝", "Apretón de manos"],
+    reloj: ["⏱️", "Reloj"], diana: ["🎯", "Diana"],
   };
-  const tabs = ["retos", "torneos", "clasificacion"];
+  const tabs = ["retos", "aleatorias", "torneos", "clasificacion"];
   const fixtureStates = {
     espera: "Por jugar", jugando: "En juego", terminada: "Terminada", rechazada: "Cancelada",
   };
@@ -17,6 +23,7 @@
   const tablero = by("tablero");
   const promocion = by("promocion");
   const pool = new Map();
+  const randomOpened = new Set();
   let me;
   let idPartida = "";
   let snapshot = null;
@@ -25,6 +32,10 @@
   let selected = "";
   let options = [];
   let engine = null;
+  let advice = null;
+  let adviceKey = "";
+  let searching = false;
+  let lastPresenceCount = 0;
   let loading = false;
   let working = false;
   let errors = 0;
@@ -69,13 +80,36 @@
 
   function login() {
     window.AulaPresencia.detener();
-    location.replace("../?ir=" + (location.hash === "#torneos" ? "torneos" : "clase") + "#perfil");
+    const tab = location.hash.slice(1);
+    location.replace("../?ir=" + (["torneos", "aleatorias"].includes(tab) ? tab : "clase") + "#perfil");
   }
 
   function linkMatch(text, id) {
     const a = node("a", text, "button secondary");
     a.href = "#partida=" + encodeURIComponent(id);
     return a;
+  }
+
+  function renderRandom(result) {
+    searching = result.buscando;
+    const found = Boolean(result.partidaId);
+    const submit = by("aleatoria-buscar");
+    const time = by("aleatoria-tiempo");
+    const open = by("aleatoria-partida");
+    submit.disabled = searching || found;
+    time.disabled = searching || found;
+    if (result.minutos) time.value = String(result.minutos);
+    by("aleatoria-cancelar").hidden = !searching;
+    open.hidden = !found;
+    if (found) open.href = "#partida=" + encodeURIComponent(result.partidaId);
+    const notice = found
+      ? "¡Hay compañero! Aceptad los dos para iniciar el reloj."
+      : searching ? "Buscando partida de " + result.minutos + " minutos por jugador…" : "";
+    if (by("aleatoria-estado").textContent !== notice) by("aleatoria-estado").textContent = notice;
+    if (found && !randomOpened.has(result.partidaId) && location.hash === "#aleatorias") {
+      randomOpened.add(result.partidaId);
+      location.hash = open.hash;
+    }
   }
 
   function stable(container, data, build) {
@@ -217,12 +251,15 @@
         const move = legal.get(square);
         const names = [square, piece ? piezas[piece.type] + " de " + colores[piece.color].toLowerCase() : "vacía"];
         if (move) names.push(move.captured ? "captura posible" : "movimiento posible");
+        if (advice?.destino === square) names.push("sugerida por la pista");
         const tile = node("button", "", "clase-casilla");
         tile.type = "button";
         tile.disabled = !mine;
         tile.dataset.square = square;
         tile.classList.toggle("oscura", (row + col) % 2 === 1);
         tile.classList.toggle("elegida", square === selected);
+        tile.classList.toggle("sugerida", advice?.destino === square);
+        if (move) tile.dataset.destino = move.captured ? "captura" : "movimiento";
         tile.setAttribute("aria-label", names.join(", "));
         tile.setAttribute("aria-pressed", String(square === selected));
         if (piece) tile.append(piezaImagen(piece.type, piece.color));
@@ -292,13 +329,51 @@
   function renderChat(game) {
     const currentMessages = game.chat || [];
     const timeline = by("mensajes");
-    stable(timeline, currentMessages, () => currentMessages.length ? currentMessages.map(({ alias, clave }) => {
+    const wasAtBottom = timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 45;
+    stable(timeline, currentMessages, () => currentMessages.length ? currentMessages.map(({ alias, clave, texto }) => {
       const row = node("li");
-      row.append(node("strong", (alias || "Compañero") + " "), document.createTextNode(mensajes[clave] || ""));
+      const message = clave === "texto" ? texto : frases[clave] || emojis[clave]?.[0];
+      row.append(node("strong", (alias || "Compañero") + " "), document.createTextNode(message || ""));
       return row;
-    }) : [node("li", "Saluda antes de empezar.")]);
-    timeline.scrollTop = timeline.scrollHeight;
-    for (const control of by("chat-opciones").querySelectorAll("button")) control.disabled = game.estado !== "jugando";
+    }) : [node("li", "Todavía no hay mensajes.")]);
+    if (wasAtBottom) timeline.scrollTop = timeline.scrollHeight;
+    const enabled = game.estado === "jugando";
+    by("chat-texto").disabled = !enabled;
+    by("chat-enviar").disabled = !enabled;
+    for (const control of by("chat").querySelectorAll(".clase-chat-opciones button")) control.disabled = !enabled;
+  }
+
+  function sendChat(payload, sent) {
+    const id = idPartida;
+    by("chat-estado").textContent = "";
+    mutate(async () => {
+      const { partida } = await api("POST", "/api/partidas/" + id + "/chat", payload);
+      if (idPartida === id && partida) {
+        renderMatch(partida);
+        sent?.();
+      }
+    }, (error) => { by("chat-estado").textContent = error; });
+  }
+
+  function renderHint(game) {
+    const active = game.estado === "jugando";
+    const ownTurn = active && game.turno === game.color;
+    const remaining = game.pistasRestantes ?? 0;
+    by("pista-panel").hidden = !active;
+    by("pedir-pista").disabled = !ownTurn || (!remaining && !game.pistaActual);
+    by("pedir-pista").textContent = game.pistaActual ? "Ver pista" : "Pedir pista";
+    by("pistas-restantes").textContent = remaining + " de 3 pistas disponibles";
+    const next = ownTurn ? game.pistaActual || null : null;
+    const key = next ? [game.id, game.revision, next.origen, next.destino].join("|") : "";
+    advice = next;
+    if (key === adviceKey) return;
+    adviceKey = key;
+    by("pista-comentario").textContent = next?.comentario || "";
+    if (next && engine) {
+      selected = next.origen;
+      options = engine.moves({ square: selected, verbose: true });
+      drawBoard();
+    }
   }
 
   function renderClock() {
@@ -343,7 +418,8 @@
     snapshot = game;
     received = performance.now();
     const title = by("partida-titulo");
-    title.textContent = game.torneoId ? "Partida del torneo" : "Partida amistosa";
+    title.textContent = game.torneoId ? "Partida del torneo" :
+      game.aleatoria || randomOpened.has(game.id) ? "Partida aleatoria" : "Partida amistosa";
     by("partida-tiempo").textContent = game.minutos + " minutos por jugador";
     const instruction = matchStatus(game);
     if (by("turno").textContent !== instruction) by("turno").textContent = instruction;
@@ -371,10 +447,12 @@
       engine = new Chess(game.fen);
       selected = "";
       options = [];
+      advice = null;
       drawBoard();
     }
     renderClock();
     renderChat(game);
+    renderHint(game);
   }
 
   function schedule() {
@@ -383,7 +461,8 @@
     const active = idPartida && snapshot?.estado === "jugando";
     const resting = idPartida && ["terminada", "rechazada"].includes(snapshot?.estado);
     if (resting) return;
-    const delay = active ? (snapshot?.turno === snapshot.color ? 7000 : 4400) : idPartida ? 6500 : 12000;
+    const delay = active ? (snapshot?.turno === snapshot.color ? 7000 : 4400) :
+      idPartida ? 6500 : location.hash === "#aleatorias" && searching ? 4000 : 12000;
     pollTimer = window.setTimeout(refresh, errors ? Math.max(delay, Math.min(30000, errors * 6000)) : delay);
   }
 
@@ -396,10 +475,20 @@
       if (id) {
         const data = await api("GET", "/api/partidas/" + id);
         if (current === cycle) renderMatch(data.partida);
+      } else if (location.hash === "#aleatorias") {
+        const counts = Date.now() - lastPresenceCount > 12_000 ? api("GET", "/api/clase") : null;
+        const [search, salon] = await Promise.all([api("GET", "/api/aleatoria"), counts]);
+        if (current !== cycle) return;
+        if (salon) {
+          by("en-linea").textContent = String(salon.enLinea ?? 0);
+          lastPresenceCount = Date.now();
+        }
+        renderRandom(search);
       } else {
         const [salon, games] = await Promise.all([api("GET", "/api/clase"), api("GET", "/api/partidas")]);
         if (current !== cycle) return;
         by("en-linea").textContent = String(salon.enLinea ?? 0);
+        lastPresenceCount = Date.now();
         renderPeers(salon.companeros || salon["compañeros"] || []);
         renderRequests(games.partidas || []);
         renderTournaments(salon.torneos || []);
@@ -420,7 +509,7 @@
     }
   }
 
-  async function mutate(action) {
+  async function mutate(action, onError) {
     if (working) return;
     cycle += 1;
     working = true;
@@ -430,7 +519,9 @@
       await action();
     } catch (error) {
       if ([401, 403].includes(error.status)) { login(); return; }
-      status(error.status ? error.message : "Se perdió la conexión. Volvemos a comprobar la partida.", true);
+      const detail = error.status ? error.message : "Se perdió la conexión. Vuelve a intentarlo.";
+      if (onError) onError(detail);
+      else status(detail, true);
     } finally {
       working = false;
       refresh();
@@ -447,6 +538,11 @@
       snapshot = null;
       engine = null;
       boardKey = "";
+      advice = null;
+      adviceKey = "";
+      by("pista-comentario").textContent = "";
+      by("chat-estado").textContent = "";
+      by("chat-form").reset();
       if (promocion.open) promocion.close();
       by("partida-juego").hidden = true;
       by("partida-acciones").replaceChildren();
@@ -473,11 +569,56 @@
     });
   });
 
-  for (const [clave, label] of Object.entries(mensajes)) {
-    const choice = node("button", label);
+  by("buscar-aleatoria").addEventListener("submit", (event) => {
+    event.preventDefault();
+    mutate(async () => {
+      const result = await api("POST", "/api/aleatoria/buscar", { minutos: Number(by("aleatoria-tiempo").value) });
+      if (location.hash === "#aleatorias") renderRandom(result);
+    });
+  });
+  by("aleatoria-cancelar").addEventListener("click", () => {
+    mutate(async () => {
+      const result = await api("DELETE", "/api/aleatoria");
+      if (location.hash === "#aleatorias") renderRandom(result);
+    });
+  });
+
+  by("pedir-pista").addEventListener("click", () => {
+    if (snapshot?.estado !== "jugando" || snapshot.turno !== snapshot.color) return;
+    if (snapshot.pistaActual) {
+      adviceKey = "";
+      renderHint(snapshot);
+      return;
+    }
+    const id = idPartida;
+    const revision = snapshot.revision;
+    mutate(async () => {
+      const { partida, pista } = await api("POST", "/api/partidas/" + id + "/pista", { revision });
+      if (idPartida === id) renderMatch({ ...partida, pistaActual: pista });
+    }, (error) => { by("pista-comentario").textContent = error; });
+  });
+
+  by("chat-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = by("chat-texto");
+    const texto = input.value.trim();
+    if (!texto) return;
+    const before = input.value;
+    sendChat({ texto }, () => { if (input.value === before) input.value = ""; });
+  });
+
+  for (const [clave, text] of Object.entries(frases)) {
+    const choice = node("button", text);
     choice.type = "button";
-    choice.setAttribute("aria-label", { saludo: "Enviar saludo", sonrisa: "Enviar sonrisa", aplauso: "Enviar aplauso", ajedrez: "Enviar pieza de ajedrez" }[clave] || label);
-    choice.addEventListener("click", () => matchAction("chat", { clave }));
+    choice.addEventListener("click", () => sendChat({ clave }));
+    by("chat-frases").append(choice);
+  }
+  for (const [clave, [emoji, description]] of Object.entries(emojis)) {
+    const choice = node("button", emoji);
+    choice.type = "button";
+    choice.setAttribute("aria-label", "Enviar emoji " + description);
+    choice.title = description;
+    choice.addEventListener("click", () => sendChat({ clave }));
     by("chat-opciones").append(choice);
   }
   window.addEventListener("hashchange", () => { if (me) route(); });

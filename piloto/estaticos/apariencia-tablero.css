@@ -2,6 +2,11 @@
 [data-aula-tablero="bosque"] { --aula-casilla-clara: #e6f6df; --aula-casilla-oscura: #638166; }
 [data-aula-tablero="oceano"] { --aula-casilla-clara: #d9f0ff; --aula-casilla-oscura: #6083a3; }
 [data-aula-tablero="contraste"] { --aula-casilla-clara: #fff9ee; --aula-casilla-oscura: #55576b; }
+[data-aula-tablero="verde-lima"] { --aula-casilla-clara: #fff4d3; --aula-casilla-oscura: #56864e; }
+[data-aula-tablero="lila"] { --aula-casilla-clara: #f5e6fc; --aula-casilla-oscura: #8b6ca7; }
+[data-aula-tablero="rosa"] { --aula-casilla-clara: #ffe9ee; --aula-casilla-oscura: #af657c; }
+[data-aula-tablero="naranja"] { --aula-casilla-clara: #ffeacc; --aula-casilla-oscura: #b56444; }
+[data-aula-tablero="rojo"] { --aula-casilla-clara: #ffeddf; --aula-casilla-oscura: #a4464b; }
 [data-aula-piezas="piezas-amatista"] {
   --aula-pieza-clara: #fff0b8;
   --aula-pieza-oscura: #4e326e;
@@ -20,3 +25,39 @@
 [data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="r"] { content: url("assets/avatares/amatista-br.webp"); }
 [data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="q"] { content: url("assets/avatares/amatista-bq.webp"); }
 [data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="k"] { content: url("assets/avatares/amatista-bk.webp"); }
+
+[data-aula-piezas="piezas-cobalto"] {
+  --aula-pieza-clara: #fff7d6;
+  --aula-pieza-oscura: #142e58;
+  --aula-borde-pieza: #203b6a;
+}
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="w"][data-pieza="p"] { content: url("assets/temas/cobalto-wp.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="w"][data-pieza="n"] { content: url("assets/temas/cobalto-wn.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="w"][data-pieza="b"] { content: url("assets/temas/cobalto-wb.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="w"][data-pieza="r"] { content: url("assets/temas/cobalto-wr.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="w"][data-pieza="q"] { content: url("assets/temas/cobalto-wq.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="w"][data-pieza="k"] { content: url("assets/temas/cobalto-wk.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="b"][data-pieza="p"] { content: url("assets/temas/cobalto-bp.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="b"][data-pieza="n"] { content: url("assets/temas/cobalto-bn.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="b"][data-pieza="b"] { content: url("assets/temas/cobalto-bb.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="b"][data-pieza="r"] { content: url("assets/temas/cobalto-br.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="b"][data-pieza="q"] { content: url("assets/temas/cobalto-bq.webp"); }
+[data-aula-piezas="piezas-cobalto"] img.aula-pieza-imagen[data-lado="b"][data-pieza="k"] { content: url("assets/temas/cobalto-bk.webp"); }
+
+[data-aula-piezas="piezas-menta"] {
+  --aula-pieza-clara: #f0f8da;
+  --aula-pieza-oscura: #164941;
+  --aula-borde-pieza: #204a45;
+}
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="w"][data-pieza="p"] { content: url("assets/temas/menta-wp.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="w"][data-pieza="n"] { content: url("assets/temas/menta-wn.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="w"][data-pieza="b"] { content: url("assets/temas/menta-wb.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="w"][data-pieza="r"] { content: url("assets/temas/menta-wr.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="w"][data-pieza="q"] { content: url("assets/temas/menta-wq.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="w"][data-pieza="k"] { content: url("assets/temas/menta-wk.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="b"][data-pieza="p"] { content: url("assets/temas/menta-bp.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="b"][data-pieza="n"] { content: url("assets/temas/menta-bn.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="b"][data-pieza="b"] { content: url("assets/temas/menta-bb.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="b"][data-pieza="r"] { content: url("assets/temas/menta-br.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="b"][data-pieza="q"] { content: url("assets/temas/menta-bq.webp"); }
+[data-aula-piezas="piezas-menta"] img.aula-pieza-imagen[data-lado="b"][data-pieza="k"] { content: url("assets/temas/menta-bk.webp"); }

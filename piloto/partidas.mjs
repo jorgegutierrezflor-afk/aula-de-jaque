@@ -1,12 +1,20 @@
 import { Chess } from "chess.js";
 
 const allowedMinutes = new Set([5, 10, 30]);
-const chatKeys = new Set(["hola", "suerte", "bien", "gracias", "revancha", "saludo", "sonrisa", "aplauso", "ajedrez"]);
+const chatKeys = new Set([
+  "hola", "suerte", "bien", "gracias", "revancha", "saludo", "sonrisa", "aplauso", "ajedrez",
+  "pulgar", "estrella", "fuego", "trofeo", "medalla", "fiesta", "confeti", "brillo", "idea", "pensar",
+  "ojos", "sorpresa", "risa", "guino", "lentes", "corazon", "choque", "fuerza", "mano", "reloj", "diana",
+]);
 const square = /^[a-h][1-8]$/;
 const identifier = /^[a-f0-9]{24}$/;
 const waitingDuration = 2 * 60 * 60 * 1000;
 const chatDuration = 2 * 60 * 60 * 1000;
 const postGameChat = 5 * 60 * 1000;
+const hintLimit = 3;
+const center = new Set(["d4", "d5", "e4", "e5"]);
+const pieceValues = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const captureNames = { p: "un peón", n: "un caballo", b: "un alfil", r: "una torre", q: "la dama" };
 const otherSide = (color) => color === "w" ? "b" : "w";
 const sideFor = (row, id) => row.blancas_id === id ? "w" : "b";
 const bind = (db, sql, ...values) => db.prepare(sql).bind(...values);
@@ -28,7 +36,9 @@ function newId() {
 }
 
 async function findMatch(db, id, pupil) {
-  return bind(db, `SELECT p.*,${aliases} ${players} WHERE p.id=? AND ${currentPlayer}`, id, pupil, pupil).first();
+  return bind(db, `SELECT p.*,${aliases},(SELECT count(*) FROM partida_pistas h
+    WHERE h.partida_id=p.id AND h.alumno_id=?) AS pistas_usadas
+    ${players} WHERE p.id=? AND ${currentPlayer}`, pupil, id, pupil, pupil).first();
 }
 
 function canAccept(row, color, now) {
@@ -86,9 +96,12 @@ async function settleMatch(db, row, now) {
 }
 
 async function view(db, row, pupil, now = Date.now()) {
-  const { results } = await bind(db, `SELECT c.id, a.alias_publico AS alias, c.clave FROM partida_chat c
+  const chat = bind(db, `SELECT c.id, a.alias_publico AS alias, c.clave, c.texto FROM partida_chat c
     JOIN alumnos a ON a.id=c.alumno_id WHERE c.partida_id=? AND c.creada_en>?
-    ORDER BY c.id DESC LIMIT 16`, row.id, now - chatDuration).all();
+    ORDER BY c.id DESC LIMIT 16`, row.id, now - chatDuration);
+  const color = sideFor(row, pupil);
+  const showHint = row.estado === "jugando" && color === row.turno && row.pistas_usadas > 0;
+  const [messages, hints] = showHint ? await db.batch([chat, savedHint(db, row, pupil)]) : [await chat.all()];
   return {
     ...summary(row, pupil, now),
     jugadores: { w: { id: row.blancas_id, alias: row.alias_w }, b: { id: row.negras_id, alias: row.alias_b } },
@@ -99,7 +112,9 @@ async function view(db, row, pupil, now = Date.now()) {
     medidoEn: now,
     motivo: row.motivo,
     jaque: new Chess(row.fen).isCheck(),
-    chat: results.reverse(),
+    pistasRestantes: hintLimit - row.pistas_usadas,
+    pistaActual: hintView(hints?.results[0]),
+    chat: messages.results.reverse().map(({ texto, ...message }) => texto === null ? message : { ...message, texto }),
   };
 }
 
@@ -216,21 +231,118 @@ async function resign(db, row, pupil, now, reject) {
   if (!changed.meta.changes) reject(409, "La posición cambió. Actualiza el tablero.");
 }
 
-async function sendChat(db, row, pupil, { clave }, now, reject) {
-  if (!chatKeys.has(clave)) reject(400, "Elige uno de los mensajes preparados.");
+function chatContent({ clave, texto }, reject) {
+  if (texto === undefined && chatKeys.has(clave)) return { clave, texto: null };
+  if (clave !== undefined || typeof texto !== "string") reject(400, "Escribe un mensaje o elige una reacción.");
+  const message = texto.trim().normalize("NFC");
+  if (!message || [...message].length > 140 || /[\p{Cc}\p{Cs}\u202a-\u202e\u2066-\u2069]/u.test(message)) {
+    reject(400, "Escribe un mensaje de una línea y de hasta 140 caracteres.");
+  }
+  const guard = message.normalize("NFKC").replace(/\p{Cf}/gu, "").replace(/[\u3002\uff61]/g, ".");
+  const protocol = /\b(?:https?|ftp|mailto|javascript)\s*:|\/{2}|\bwww\s*\./iu;
+  const domain = /[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.[\p{L}]{2,24}(?![\p{L}\p{N}])/iu;
+  const phone = /(?:\p{Nd}[\p{Zs}()./\-]*){7}/u;
+  if (guard.includes("@") || protocol.test(guard) || domain.test(guard) || phone.test(guard)) {
+    reject(400, "Evita escribir enlaces, correos o números de teléfono.");
+  }
+  return { clave: "texto", texto: message };
+}
+
+async function sendChat(db, row, pupil, body, now, reject) {
+  const { clave, texto } = chatContent(body, reject);
   if (row.estado !== "jugando" && !(row.estado === "terminada" && row.actualizada_en > now - postGameChat)) {
     reject(409, "Puedes enviar mensajes durante la partida y al acabar.");
   }
   const [message] = await db.batch([
-    bind(db, `INSERT INTO partida_chat (partida_id,alumno_id,clave,creada_en)
-      SELECT id,?,?,? FROM partidas WHERE id=? AND (estado='jugando' OR (estado='terminada' AND actualizada_en>?))
+    bind(db, `INSERT INTO partida_chat (partida_id,alumno_id,clave,texto,creada_en)
+      SELECT id,?,?,?,? FROM partidas WHERE id=? AND (estado='jugando' OR (estado='terminada' AND actualizada_en>?))
       AND (blancas_id=? OR negras_id=?) AND ${participantActive}
       AND NOT EXISTS (SELECT 1 FROM partida_chat WHERE partida_id=? AND alumno_id=? AND creada_en>?)`,
-    pupil, clave, now, row.id, now - postGameChat, pupil, pupil, pupil, row.id, pupil, now - 2_000),
+    pupil, clave, texto, now, row.id, now - postGameChat, pupil, pupil, pupil, row.id, pupil, now - 2_000),
     bind(db, `DELETE FROM partida_chat WHERE partida_id=? AND (creada_en<=?
       OR id NOT IN (SELECT id FROM partida_chat WHERE partida_id=? ORDER BY id DESC LIMIT 24))`, row.id, now - chatDuration, row.id),
   ]);
   if (!message.meta.changes) reject(429, "Espera un momento antes de enviar otro mensaje.");
+}
+
+function savedHint(db, row, pupil) {
+  return bind(db, `SELECT origen,destino,promocion,comentario FROM partida_pistas
+    WHERE partida_id=? AND alumno_id=? AND posicion=?`, row.id, pupil, moveKey(row.fen));
+}
+
+function hintView(row) {
+  if (!row) return null;
+  const { promocion, ...hint } = row;
+  return promocion ? { ...hint, promocion } : hint;
+}
+
+function hintScore(chess, san) {
+  if (san.endsWith("#")) return 1_000;
+  if (san.startsWith("O-O")) return 45;
+  const target = san.match(/([a-h][1-8])(?:=[QRBN])?[+]?$/u)?.[1];
+  if (!target) return 0;
+  const piece = /[NBRQK]/u.test(san[0]) ? san[0].toLowerCase() : "p";
+  const captured = san.includes("x") ? chess.get(target)?.type || "p" : null;
+  const promote = san.match(/=([QRBN])/u)?.[1].toLowerCase();
+  const own = chess.turn();
+  let score = captured ? (pieceValues[captured] || 0) * 16 : 0;
+  if (promote) score += pieceValues[promote] * 12;
+  if (san.endsWith("+")) score += 25;
+  if (center.has(target)) score += 13;
+  if (piece === "n" || piece === "b") score += 3;
+  if (chess.isAttacked(target, otherSide(own))) score -= pieceValues[promote || piece] * 13;
+  return score;
+}
+
+function advise(fen) {
+  const chess = new Chess(fen);
+  const inCheck = chess.isCheck();
+  let chosen;
+  let strongest = -Infinity;
+  for (const san of chess.moves()) {
+    const score = hintScore(chess, san);
+    if (score > strongest) {
+      strongest = score;
+      chosen = san;
+    }
+  }
+  if (!chosen) return null;
+  const move = chess.move(chosen);
+  const { from: origen, to: destino, promotion: promocion } = move;
+  let comentario;
+  if (move.san.endsWith("#")) comentario = "Es jaque mate. El rey rival no tiene una jugada para escapar.";
+  else if (inCheck) comentario = "Tu rey está en jaque. Con esta jugada sales del jaque.";
+  else if (promocion) comentario = "Tu peón llega al final del tablero y se convierte en una pieza más fuerte.";
+  else if (move.san.startsWith("O-O")) comentario = "Con el enroque acercas el rey a una esquina y pones en juego la torre.";
+  else if (move.captured) comentario = `Puedes capturar ${captureNames[move.captured]} en ${destino}. Mira si tu rival puede recuperar la pieza.`;
+  else if (move.san.endsWith("+")) comentario = "Das jaque y obligas a tu rival a defender su rey.";
+  else if (center.has(destino)) comentario = `Mueve a ${destino} para ocupar el centro y tener más opciones de juego.`;
+  else comentario = `Prueba a mover a ${destino}. Piensa también en qué puede jugar tu rival después.`;
+  return { origen, destino, promocion: promocion || null, comentario };
+}
+
+async function giveHint(db, row, pupil, { revision }, reject) {
+  if (!Number.isSafeInteger(revision) || revision < 0) reject(400, "Actualiza el tablero antes de pedir una pista.");
+  if (row.estado !== "jugando" || row.revision !== revision) reject(409, "La posición cambió. Actualiza el tablero.");
+  if (sideFor(row, pupil) !== row.turno) reject(409, "Puedes pedir una pista durante tu turno.");
+  if (row.pistas_usadas > 0 && await savedHint(db, row, pupil).first()) return;
+  if (row.pistas_usadas >= hintLimit) reject(409, "Ya usaste tus tres pistas en esta partida.");
+  const hint = advise(row.fen);
+  if (!hint) reject(409, "Esta posición no tiene jugadas disponibles.");
+
+  const resultado = await bind(db, `INSERT OR IGNORE INTO partida_pistas
+    (partida_id,alumno_id,posicion,origen,destino,promocion,comentario)
+    SELECT id,?,?,?,?,?,? FROM partidas
+    WHERE id=? AND estado='jugando' AND revision=? AND turno=?
+    AND (CASE turno WHEN 'w' THEN blancas_id ELSE negras_id END)=?
+    AND medido_en+CASE turno WHEN 'w' THEN reloj_w ELSE reloj_b END>?
+    AND ${participantActive} AND (SELECT count(*) FROM partida_pistas WHERE partida_id=? AND alumno_id=?)<?`,
+  pupil, moveKey(row.fen), hint.origen, hint.destino, hint.promocion, hint.comentario, row.id, revision,
+  row.turno, pupil, Date.now(), pupil, row.id, pupil, hintLimit).run();
+
+  if (!resultado.meta.changes && !await savedHint(db, row, pupil).first()) {
+    reject(409, "La posición cambió. Actualiza el tablero antes de pedir otra pista.");
+  }
 }
 
 export async function handlePartidas(request, db, actor, helpers) {
@@ -245,7 +357,7 @@ export async function handlePartidas(request, db, actor, helpers) {
     if (!row) reject(404, "Este reto ya no está disponible.");
     return json({ partida: await view(db, row, actor.id) }, 201);
   }
-  const route = path.match(/^\/api\/partidas\/([a-f0-9]{24})(?:\/(aceptar|rechazar|rendirse|jugadas|chat))?$/);
+  const route = path.match(/^\/api\/partidas\/([a-f0-9]{24})(?:\/(aceptar|rechazar|rendirse|jugadas|chat|pista))?$/);
   if (!route || (route[2] ? method !== "POST" : method !== "GET")) reject(404, "Esta partida no está disponible.");
   const [, id, action] = route;
   let row = await findMatch(db, id, actor.id);
@@ -254,7 +366,7 @@ export async function handlePartidas(request, db, actor, helpers) {
     row = await findMatch(db, id, actor.id);
     if (!row) reject(404, "Esta partida no está disponible.");
   }
-  const data = action === "jugadas" || action === "chat" ? await bodyOf(request) : null;
+  const data = action === "jugadas" || action === "chat" || action === "pista" ? await bodyOf(request) : null;
   const now = Date.now();
   if (action && row.estado === "jugando" && remaining(row, now)[row.turno] === 0) {
     await clockExpired(db, row, now);
@@ -265,9 +377,15 @@ export async function handlePartidas(request, db, actor, helpers) {
   if (action === "jugadas") await playMove(db, row, actor.id, data, now, reject);
   if (action === "rendirse") await resign(db, row, actor.id, now, reject);
   if (action === "chat") await sendChat(db, row, actor.id, data, now, reject);
+  if (action === "pista") await giveHint(db, row, actor.id, data, reject);
   if (action) row = await findMatch(db, id, actor.id);
   if (!row) reject(404, "Esta partida no está disponible.");
-  return json({ partida: await view(db, row, actor.id) });
+  const partida = await view(db, row, actor.id);
+  if (action === "pista") {
+    if (!partida.pistaActual || partida.revision !== data.revision) reject(409, "La posición cambió. Actualiza el tablero.");
+    return json({ partida, pista: partida.pistaActual });
+  }
+  return json({ partida });
 }
 
 export async function mantenimientoPartidas(db) {

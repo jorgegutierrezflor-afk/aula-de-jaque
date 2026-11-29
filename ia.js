@@ -25,6 +25,8 @@
   const difficulty = Object.keys(engine.levels);
   const positions = new Map();
   const history = [];
+  const hintLimit = 3;
+  const suggestedPositions = new Map();
   let match;
   let human = "w";
   let level = "principiante";
@@ -238,7 +240,7 @@
     const canMove = !finished && turn === human;
     const highlight = learning && byId("legales").checked;
     const showTargets = learning && byId("amenazas").checked;
-    const targets = new Set(highlight ? legal.map(({ to }) => to) : []);
+    const targets = new Map(highlight && canMove && !promotion ? legal.map(({ to, captured }) => [to, Boolean(captured)]) : []);
     const previous = history[history.length - 1]?.move;
     const inCheck = match.isCheck();
     for (const [square, element] of cells) {
@@ -256,7 +258,11 @@
       if (piece) label.push(pieceNames[piece.type] + (piece.color === "w" ? " de las blancas" : " de las negras"));
       if (checking) label.push("en jaque");
       if (threatened) label.push("amenazada");
-      if (targets.has(square)) label.push("destino legal");
+      if (targets.has(square)) {
+        const isCapture = targets.get(square);
+        element.dataset.destino = isCapture ? "captura" : "movimiento";
+        label.push(isCapture ? "captura posible" : "destino legal");
+      } else delete element.dataset.destino;
       if (selected === square) label.push("seleccionada");
       if (square === hint?.from || square === hint?.to) label.push("pista");
       element.setAttribute("aria-label", label.join(", "));
@@ -272,13 +278,17 @@
       }
       if (targets.has(square)) {
         const marker = document.createElement("span");
-        marker.className = piece ? "marca-destino captura" : "marca-destino";
+        marker.className = targets.get(square) ? "marca-destino captura" : "marca-destino";
         marker.setAttribute("aria-hidden", "true");
         element.append(marker);
       }
     }
     byId("ayudas").hidden = !learning || finished;
-    byId("pista").disabled = !canMove || Boolean(search) || Boolean(promotion) || claiming;
+    const hintsRemaining = hintLimit - suggestedPositions.size;
+    const counter = byId("pistas-restantes");
+    const countLabel = hintsRemaining === 1 ? "Te queda 1 pista." : "Te quedan " + hintsRemaining + " pistas.";
+    if (counter.textContent !== countLabel) counter.textContent = countLabel;
+    byId("pista").disabled = !canMove || Boolean(search) || Boolean(promotion) || claiming || hintsRemaining === 0;
     byId("deshacer").disabled = finished || !history.some(({ move }) => move.color === human);
     byId("tablas").hidden = !canMove || !possibleDrawClaim() || Boolean(promotion);
     byId("tablas").textContent = claiming ? "Cancelar reclamación" : "Reclamar tablas";
@@ -375,8 +385,11 @@
     selected = square;
     legal = match.moves({ square, verbose: true });
     const piece = match.get(square);
+    const destination = learning && byId("legales").checked
+      ? "Elige una casilla verde o una captura marcada con un aro."
+      : "Elige su destino.";
     message("Has seleccionado tu " + pieceNames[piece.type] + " de " + square + ". " +
-      (legal.length ? "Elige su destino." : "No puede moverse en este turno."), legal.length ? "" : "retry");
+      (legal.length ? destination : "No puede moverse en este turno."), legal.length ? "" : "retry");
     paint();
   }
 
@@ -439,28 +452,54 @@
     focusSquare(entry.move.from, true);
   }
 
+  function showHint(move) {
+    hint = move;
+    selected = move.from;
+    legal = match.moves({ square: selected, verbose: true });
+    let idea = "Mira qué casillas controlará la pieza desde ahí.";
+    if (move.san.endsWith("#")) idea = "Con esta jugada das jaque mate.";
+    else if (match.isCheck()) idea = "Así pones a salvo a tu rey.";
+    else if (move.promotion) idea = "Tu peón llega al final y puedes elegir en qué se convierte.";
+    else if (move.captured) idea = "Con esta jugada capturas una pieza rival.";
+    else if (move.isKingsideCastle() || move.isQueensideCastle()) idea = "El enroque ayuda a proteger a tu rey.";
+    else if (move.san.endsWith("+")) idea = "Desde ahí das jaque al rey rival.";
+    else if (["d4", "d5", "e4", "e5"].includes(move.to)) idea = "Así ocupas el centro del tablero.";
+    message("Prueba mover tu " + pieceNames[move.piece] + " de " + move.from + " a " + move.to + ". " + idea);
+    paint();
+    focusSquare(move.from, true);
+  }
+
   async function askHint() {
-    if (!learning || finished || promotion || claiming || match.turn() !== human || checkClock()) return;
+    if (!match || !active || !learning || finished || promotion || claiming || search ||
+        suggestedPositions.size === hintLimit || match.turn() !== human || checkClock()) return;
+    const position = match.fen();
+    if (suggestedPositions.has(position)) {
+      showHint(suggestedPositions.get(position));
+      return;
+    }
     abortWork();
     const controller = new AbortController();
     search = controller;
     message("Estoy buscando una pista…");
     paint();
-    let move;
+    let candidate;
     try {
-      move = await engine.choose(Chess, match.fen(), "avanzado", { signal: controller.signal, random: () => 0 });
+      candidate = await engine.choose(Chess, position, "avanzado", { signal: controller.signal, random: () => 0 });
     } catch {
-      if (search === controller) move = match.moves({ verbose: true })[0];
+      // La lista legal permite dar una pista incluso si falla la búsqueda.
     }
     if (search !== controller || controller.signal.aborted) return;
     search = null;
-    if (!move || checkClock() || finished) return;
-    hint = move;
-    selected = move.from;
-    legal = match.moves({ square: selected, verbose: true });
-    message("Prueba mover tu " + pieceNames[match.get(move.from).type] + " de " + move.from + " a " + move.to + ".");
-    paint();
-    focusSquare(move.from, true);
+    if (checkClock() || finished) return;
+    const moves = match.moves({ verbose: true });
+    const move = moves.find(({ from, to, promotion: piece }) =>
+      from === candidate?.from && to === candidate.to && piece === candidate.promotion) || moves[0];
+    if (!move) {
+      paint();
+      return;
+    }
+    suggestedPositions.set(position, move);
+    showHint(move);
   }
 
   function changeRoute() {
@@ -502,6 +541,7 @@
     claiming = false;
     active = true;
     history.length = 0;
+    suggestedPositions.clear();
     positions.clear();
     changeOccurrences(match.hash(), 1);
     clearSelection();

@@ -5,7 +5,7 @@
   const views = [...document.querySelectorAll(".vista")];
   const links = [...at("nav").querySelectorAll("[data-fase3-rol]")];
   const roles = { "gestion-docente": "docente", perfil: "alumno", tienda: "alumno" };
-  const destinations = { clase: "clase/", torneos: "clase/#torneos", problemas: "problemas/" };
+  const destinations = { clase: "clase/", aleatorias: "clase/#aleatorias", torneos: "clase/#torneos", problemas: "problemas/" };
   const requestedDestination = new URLSearchParams(location.search).get("ir");
   const next = Object.hasOwn(destinations, requestedDestination) ? destinations[requestedDestination] : "";
   let session = null;

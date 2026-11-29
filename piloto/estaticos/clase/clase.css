@@ -1,6 +1,9 @@
 .clase-pagina { padding-top: 1.5rem; padding-bottom: 4rem; }
 .clase-cabecera-enlaces { display: flex; flex-wrap: wrap; justify-content: end; gap: .65rem 1.2rem; }
 .clase-cabecera-enlaces a { color: inherit; font-weight: 760; }
+.clase-aleatorias { max-width: 42rem; }
+.clase-aleatorias p[role="status"]:empty { display: none; }
+.clase-aleatorias p[role="status"] { color: #382263; font-weight: 720; }
 .clase-estado { margin: 0 0 .65rem; }
 .clase-estado:empty { display: none; }
 .clase-hero { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; border-radius: 1.6rem; padding: clamp(1.2rem, 4vw, 2.7rem); color: #fff; background: linear-gradient(128deg, #202344, #4c3479); }
@@ -41,11 +44,13 @@
 .clase-turno { display: block; width: fit-content; min-height: 2.35rem; padding: .45rem .8rem; margin: .55rem 0 .65rem; border-radius: .7rem; color: #263658; background: #e2eefb; font-weight: 800; }
 .clase-partida-layout { display: grid; grid-template-columns: minmax(0, 36rem) minmax(16rem, 1fr); align-items: start; gap: 1rem; margin-top: .85rem; }
 .clase-tablero-columna { display: grid; gap: .45rem; min-width: 0; }
+.clase-tablero-ayuda { margin: .15rem 0; font-size: .95rem; line-height: 1.4; }
 .clase-tablero { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 3px solid #493765; border-radius: .7rem; overflow: hidden; background: #d6c3e2; }
 .clase-casilla { display: grid; place-items: center; position: relative; padding: 0; border: 0; aspect-ratio: 1; background: var(--aula-casilla-clara, #f0e6d7); color: #31233b; cursor: pointer; touch-action: manipulation; }
 .clase-casilla.oscura { background: var(--aula-casilla-oscura, #a882b8); }
 .clase-casilla:focus-visible, .clase-casilla.elegida { z-index: 2; outline: 3px solid #30184b; outline-offset: -4px; box-shadow: inset 0 0 0 6px #fff4af; }
 .clase-casilla:disabled { cursor: default; }
+.clase-casilla.sugerida { outline: 4px dashed #383013; outline-offset: -6px; z-index: 2; }
 .clase-casilla img { z-index: 1; width: 89%; height: 89%; object-fit: contain; pointer-events: none; }
 .clase-coordenada { position: absolute; inset: 2px auto auto 3px; z-index: 2; font-size: clamp(.56rem, 1.15vw, .79rem); font-weight: 850; color: #291735; background: #fcf4eae3; border-radius: .2rem; padding: 0 2px; pointer-events: none; }
 .clase-jugador > div { display: grid; }
@@ -54,11 +59,23 @@
 .clase-jugador.activo { background: #e3f2e5; }
 .clase-jugador time.agotandose { background: #9c283f; }
 .clase-chat { min-width: 0; }
+.clase-pista { display: flex; align-items: center; gap: .5rem .8rem; flex-wrap: wrap; padding: .7rem; border-radius: .7rem; color: #402b14; background: #fff3d5; }
+.clase-pista p { flex: 1 0 100%; margin: 0; line-height: 1.55; }
+.clase-pista p:empty { display: none; }
 .clase-mensajes { display: grid; gap: .35rem; padding: .5rem; min-height: 6rem; max-height: 15rem; overflow: auto; background: #f6f3fa; border-radius: .75rem; list-style: none; margin: .5rem 0; }
 .clase-mensajes li { padding: .18rem .35rem; overflow-wrap: anywhere; }
 .clase-chat-opciones { display: flex; flex-wrap: wrap; gap: .35rem; }
 .clase-chat-opciones button { font: inherit; font-weight: 700; padding: .45rem .65rem; min-height: 44px; border-radius: .65rem; border: 1px solid #d8cce9; background: #f6f1ff; color: #35254e; cursor: pointer; }
 .clase-chat-opciones button:disabled { opacity: .5; cursor: default; }
+.clase-chat-form { align-items: start; justify-items: stretch; gap: .35rem; }
+.clase-chat-entrada { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+.clase-chat-entrada input { min-width: 0; min-height: 44px; padding: .45rem .55rem; font: inherit; border: 1px solid #c8badc; border-radius: .65rem; }
+.clase-chat .clase-chat-ayuda { font-size: .9rem; margin: .05rem 0 .4rem; }
+.clase-chat-estado:empty { display: none; }
+.clase-chat-estado { font-weight: 700; color: #8b263d; }
+.clase-emojis { margin-top: .7rem; }
+.clase-emojis summary { cursor: pointer; font-weight: 780; min-height: 44px; width: fit-content; padding: .55rem .15rem; }
+.clase-emojis .clase-chat-opciones button { min-width: 44px; font-size: 1.25rem; }
 .clase-dialogo { max-width: min(31rem, calc(100% - 1.35rem)); margin: auto; padding: 1.2rem; border: 2px solid #b6a4d0; border-radius: 1rem; }
 .clase-dialogo::backdrop { background: #2216319c; }
 .clase-dialogo h2 { margin: 0 0 .8rem; }

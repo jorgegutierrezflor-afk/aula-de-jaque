@@ -17,6 +17,10 @@ export async function corregirActividad(db, alumnoId, { leccionId, paso, respues
   if (paso >= ejercicios.length) return null;
 
   const progreso = await avanceAcademia(db, alumnoId);
+  const capturaDePieza = leccionId.startsWith("captura-");
+  if (capturaDePieza && !progreso.completed.includes(leccionId.slice("captura-".length))) {
+    return { correcta: false, progreso, desactualizado: true };
+  }
   if (progreso.completed.includes(leccionId) || (progreso.resumes[leccionId] ?? 0) !== paso) {
     return { correcta: false, progreso, desactualizado: true };
   }
@@ -33,7 +37,7 @@ export async function corregirActividad(db, alumnoId, { leccionId, paso, respues
   ).bind(leccionId, paso + 1, Number(termina), alumnoId, paso, alumnoId, leccionId, paso, paso);
 
   let cambio;
-  if (termina) {
+  if (termina && !capturaDePieza) {
     // Las lecciones de caballo y torre son distintas de sus minijuegos.
     const actividadId = leccionId === "caballo" || leccionId === "torre" ? "academia-" + leccionId : leccionId;
     const premiar = db.prepare(`INSERT OR IGNORE INTO recompensas

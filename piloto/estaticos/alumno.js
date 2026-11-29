@@ -3,13 +3,16 @@
 
   const byId = (id) => document.getElementById("f3-" + id);
   const names = {
-    avatar: "Avatares", accesorio: "Accesorios", sombrero: "Sombreros",
-    gafas: "Gafas", ropa: "Ropa",
-    fondo: "Fondos", marco: "Marcos", tablero: "Tableros", piezas: "Piezas", efecto: "Efectos",
+    avatar: "Avatares", superior: "Camisas y camisetas", inferior: "Pantalones y faldas",
+    ropa: "Chalecos y bufandas", zapatos: "Zapatos", collar: "Collares", pendientes: "Pendientes",
+    gafas: "Gafas", diadema: "Diademas", sombrero: "Sombreros", accesorio: "Accesorios",
+    mano: "Objetos de mano", companero: "Compañeros", fondo: "Fondos", marco: "Marcos",
+    tablero: "Tableros", piezas: "Piezas", efecto: "Efectos",
   };
   const avatarArt = new Set(["alba", "caballo-lila", "torre-menta", "buho-cobalto", "zorro-miel", "gato-nube"]);
   const wearableArt = new Set(["corona", "boina-cielo", "gorro-estrella", "gafas-redondas", "gafas-turquesa", "bufanda-naranja", "chaleco-noche"]);
-  const assetPath = new URL("assets/avatares/", document.currentScript?.src || document.baseURI);
+  const layers = ["inferior", "zapatos", "superior", "ropa", "collar", "pendientes", "gafas", "diadema", "sombrero", "accesorio", "mano", "companero"];
+  const assetPath = new URL("assets/", document.currentScript?.src || document.baseURI);
   const routes = ["perfil", "tienda"];
   const number = new Intl.NumberFormat("es-ES");
   const aliasPattern = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} -]{1,29}$/u;
@@ -50,21 +53,35 @@
     return row;
   }
 
-  function raster(id, cssClass = "", size = 336) {
+  function asset(path) {
+    return new URL(path + ".webp", assetPath).href;
+  }
+
+  function artFor(article, thumbnail = false) {
+    if (!article) return null;
+    if (article.categoria === "avatar" && article.imagen) return asset("avatares/" + article.imagen);
+    if (article.imagen) return asset("accesorios/" + (thumbnail ? "mini/" : "") + article.imagen);
+    return avatarArt.has(article.id) || wearableArt.has(article.id) ? asset("avatares/" + article.id) : null;
+  }
+
+  function raster(source, cssClass = "", size = 336, lazy = false) {
     const image = node("img", cssClass);
-    image.src = new URL(id + ".webp", assetPath);
+    image.src = source;
     image.alt = "";
     image.width = image.height = size;
     image.decoding = "async";
+    if (lazy) image.loading = "lazy";
     return image;
   }
 
   function avatarComposition(equipment) {
     const art = node("span", "f3-avatar-composicion");
-    const base = avatarArt.has(equipment.avatar) ? equipment.avatar : "alba";
-    art.append(raster(base, "f3-capa-avatar"));
-    for (const kind of ["ropa", "gafas", "sombrero", "accesorio"]) {
-      if (wearableArt.has(equipment[kind])) art.append(raster(equipment[kind], "f3-capa-avatar"));
+    const selected = model.articulos.find(({ id }) => id === equipment.avatar);
+    art.append(raster(artFor(selected) || asset("avatares/alba"), "f3-capa-avatar"));
+    for (const kind of layers) {
+      const outfit = model.articulos.find(({ id }) => id === equipment[kind]);
+      const image = artFor(outfit);
+      if (image) art.append(raster(image, "f3-capa-avatar"));
     }
     return art;
   }
@@ -82,9 +99,13 @@
     return board;
   }
 
-  function pieceMiniature() {
+  function pieceMiniature(article) {
     const set = node("span", "f3-piezas-miniatura");
-    set.append(raster("amatista-wq", "", 128), raster("amatista-bn", "", 128));
+    window.AulaApariencia?.aplicar({ piezas: article.id }, set);
+    const white = window.AulaApariencia?.pieza("q", "w", set);
+    const black = window.AulaApariencia?.pieza("n", "b", set);
+    if (white && black) set.append(raster(white, "", 144), raster(black, "", 144));
+    else set.textContent = article.simbolo || "♘ ♟";
     return set;
   }
 
@@ -92,22 +113,23 @@
     const icon = node("span", "f3-miniatura chess");
     icon.dataset.tipo = article.categoria;
     icon.setAttribute("aria-hidden", "true");
-    const inferred = avatarArt.has(article.id) || wearableArt.has(article.id);
-    if (detailed && (inferred || article.categoria === "fondo" || article.categoria === "marco")) {
+    const art = artFor(article, true);
+    if (detailed && (art || article.categoria === "fondo" || article.categoria === "marco")) {
       const combination = { ...model.equipados, [article.categoria]: article.id };
       icon.classList.add("f3-miniatura-personaje");
       icon.classList.toggle("f3-avatar-fondo", Boolean(combination.fondo));
       icon.classList.toggle("f3-avatar-marco", Boolean(combination.marco));
       icon.append(avatarComposition(combination));
-    } else if (inferred) {
+    } else if (art) {
       icon.classList.add("f3-miniatura-arte");
-      icon.append(raster(article.id));
+      if (article.imagen && article.categoria !== "avatar") icon.classList.add("f3-miniatura-recortada");
+      icon.append(raster(art, "", 336, true));
     } else if (article.categoria === "tablero") {
       icon.classList.add("f3-miniatura-arte");
       icon.append(boardMiniature(article));
-    } else if (article.id === "piezas-amatista") {
+    } else if (article.categoria === "piezas") {
       icon.classList.add("f3-miniatura-arte");
-      icon.append(pieceMiniature());
+      icon.append(pieceMiniature(article));
     } else {
       icon.textContent = article.simbolo || "✦";
     }
@@ -201,9 +223,9 @@
       box.append(equipmentButton(article));
     } else {
       const price = format(article.precio);
-      const buy = button("Comprar por " + price + " monedas", "primary", () =>
+      const buy = button(article.precio === 0 ? "Conseguir gratis" : "Comprar por " + price + " monedas", "primary", () =>
         change("POST", "/api/tienda/compras", { articuloId: article.id },
-          "Has comprado " + article.nombre + ". Ya está en tu inventario.", article.id)
+          (article.precio === 0 ? "Has conseguido " : "Has comprado ") + article.nombre + ". Ya está en tu inventario.", article.id)
       );
       buy.dataset.f3Comprar = article.id;
       const shortfall = article.precio - model.perfil.monedas;
@@ -230,8 +252,9 @@
       });
       preview.dataset.f3Ver = article.id;
       preview.setAttribute("aria-label", "Ver " + article.nombre);
+      const price = article.precio === 0 ? "Gratis" : format(article.precio) + " monedas";
       card.append(thumbnail(article), node("h3", "", article.nombre),
-        node("p", "f3-precio", owned(article.id) ? "En tu inventario" : format(article.precio) + " monedas"), preview);
+        node("p", "f3-precio", owned(article.id) ? "En tu inventario" : price), preview);
       return card;
     }) : [node("p", "f3-vacio", "Aquí aparecerán los artículos de esta categoría.")]));
   }
@@ -240,7 +263,8 @@
     byId("tienda-saldo").textContent = format(model.perfil.monedas);
     const select = byId("categoria");
     const selected = select.value;
-    const categories = [...new Set(model.articulos.map((article) => article.categoria))];
+    const catalogCategories = new Set(model.articulos.map((article) => article.categoria));
+    const categories = Object.keys(names).filter((category) => catalogCategories.has(category));
     select.replaceChildren(new Option("Todas las categorías", ""), ...categories.map((value) => new Option(label(value), value)));
     if (categories.includes(selected)) select.value = selected;
     shopCatalog();

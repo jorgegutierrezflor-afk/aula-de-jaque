@@ -75,13 +75,17 @@ function decorateSquare(square, button) {
   const hasPiece = moved ? state.answer === square : origin;
   const correctSquare = state.answer === square;
   const wrongSquare = state.tries.has(square);
-  const legalHint = !state.answer && !hint.hidden && state.question.from && correct(state.question, square);
+  const legalHint = !state.answer && (state.selected || !hint.hidden) && state.question.from && correct(state.question, square);
   const label = [square];
 
   button.classList.toggle("origin", origin && !moved);
   button.classList.toggle("correct", correctSquare);
   button.classList.toggle("incorrect", wrongSquare);
   button.toggleAttribute("data-origin", origin && !moved);
+  if (legalHint) button.dataset.destino = "movimiento";
+  else delete button.dataset.destino;
+  if (origin && !moved) button.setAttribute("aria-pressed", String(state.selected));
+  else button.removeAttribute("aria-pressed");
   button.replaceChildren();
   if (state.answer) {
     button.setAttribute("aria-disabled", "true");
@@ -147,7 +151,7 @@ function setHint(open) {
   hintButton.textContent = open ? "Ocultar pista" : "Ver pista";
   hintButton.setAttribute("aria-expanded", String(open));
   if (open && !state.answer && state.question.from) {
-    hint.textContent = games[state.game].hint + " Los círculos marcan las casillas a las que puedes mover.";
+    hint.textContent = games[state.game].hint + " Las casillas verdes muestran los destinos posibles.";
   }
 }
 
@@ -176,6 +180,7 @@ function openRound(previous) {
   state.question = round(state.game, previous);
   state.focusSquare = state.question.from || "a8";
   state.answer = null;
+  state.selected = false;
   state.tries = new Set();
   renderRound();
 }
@@ -190,6 +195,12 @@ function start(gameId) {
 function submit(square) {
   if (state.answer) return;
   updateFocus(square);
+  if (square === state.question.from) {
+    state.selected = !state.selected;
+    setMessage(state.selected ? "Elige una de las casillas verdes." : "");
+    renderBoard();
+    return;
+  }
   if (!correct(state.question, square)) {
     state.tries.add(square);
     decorateSquare(square, boardButtons.get(square));

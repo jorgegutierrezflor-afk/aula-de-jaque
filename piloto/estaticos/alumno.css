@@ -298,3 +298,23 @@
   height: auto;
 }
 .f3-articulo .f3-tablero-miniatura { width: min(68%, 87px); }
+.f3-articulo .f3-miniatura-arte.f3-miniatura-recortada > img {
+  width: 88%;
+  min-width: 0;
+  max-width: 148px;
+  height: 92%;
+  max-height: 128px;
+  transform: none;
+}
+.f3-miniatura[data-tipo="superior"], .f3-miniatura[data-tipo="inferior"], .f3-miniatura[data-tipo="zapatos"] {
+  background: radial-gradient(ellipse at 50% 23%, #fff9e6, #f0dccf);
+}
+.f3-miniatura[data-tipo="collar"], .f3-miniatura[data-tipo="pendientes"], .f3-miniatura[data-tipo="diadema"] {
+  background: radial-gradient(ellipse at 50% 23%, #ffeef5, #eeddef);
+}
+.f3-miniatura[data-tipo="mano"], .f3-miniatura[data-tipo="companero"] {
+  background: radial-gradient(ellipse at 50% 23%, #f3ffe9, #dceade);
+}
+@media (min-width: 721px) {
+  .f3-vista-previa { position: sticky; top: 14px; }
+}

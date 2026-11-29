@@ -71,6 +71,7 @@
 .ia-control legend { font-weight: 800; padding-right: 7px; }
 .ia-control label { min-height: 35px; display: flex; gap: 7px; align-items: center; }
 .ia-control input { flex: none; width: 21px; height: 21px; accent-color: #315f71; }
+.ia-pistas-restantes { margin: 4px 0 0; color: #275b3b; font-weight: 750; }
 .ia-detalle { margin: 0 0 5px; color: var(--muted); font-size: .93rem; font-weight: 800; }
 .ia-acciones { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .ia-reglas { margin-top: 17px; color: var(--muted); }

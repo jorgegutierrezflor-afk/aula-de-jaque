@@ -415,25 +415,34 @@ a.tile:hover {
   position: absolute;
   inset: 6%;
 }
-.square .marca-destino {
+:is(.square, .clase-casilla)[data-destino="movimiento"]:not(.correct):not(.incorrect) {
+  background: #dcf5c8;
+  box-shadow: inset 0 0 0 2px #4a7853;
+}
+
+.marca-destino {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 50%;
   left: 50%;
   width: 26%;
   min-width: 7px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #194d62;
-  box-shadow: 0 0 0 1px #fff8e8;
+  background: #285542;
+  box-shadow: 0 0 0 1px #f6ffef;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.square .marca-destino.captura {
+
+.marca-destino:is(.captura, .objetivo) {
   inset: 5%;
   width: auto;
   aspect-ratio: auto;
-  border: 3px solid #194d62;
+  border: 3px solid #964319;
   background: transparent;
   transform: none;
+  box-shadow: 0 0 0 1px #fff7df;
 }
+
+.marca-destino.objetivo { border-color: #285542; }

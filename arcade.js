@@ -142,13 +142,13 @@
     const hadFocus = grid.contains(document.activeElement);
     const pieces = position();
     const canChoose = interactive && !solved && !expired && !promotion;
-    const destinations = new Set();
+    const destinations = new Map();
     if (canChoose && path) {
       for (const square of squares) {
-        if (pathIsLegal(path.at, square)) destinations.add(square);
+        if (pathIsLegal(path.at, square)) destinations.set(square, Object.hasOwn(path.captures, square));
       }
     } else if (canChoose && engine && selected) {
-      for (const move of engine.moves({ square: selected, verbose: true })) destinations.add(move.to);
+      for (const move of engine.moves({ square: selected, verbose: true })) destinations.set(move.to, Boolean(move.captured));
     }
     grid.replaceChildren();
     for (const [i, square] of squares.entries()) {
@@ -157,6 +157,7 @@
       const goal = path?.goals.has(square);
       const marked = round.board?.highlight?.includes(square);
       const legal = destinations.has(square);
+      const isCapture = destinations.get(square);
       const dark = (i + Math.floor(i / 8)) % 2 === 1;
       const node = document.createElement(interactive ? "button" : "div");
       node.className = "square";
@@ -188,10 +189,11 @@
         node.append(marker);
       }
       if (legal) {
-        const marker = textElement("span", piece || goal ? "marca-destino captura" : "marca-destino", "");
+        node.dataset.destino = isCapture ? "captura" : "movimiento";
+        const marker = textElement("span", isCapture ? "marca-destino captura" : goal || marked ? "marca-destino objetivo" : "marca-destino", "");
         marker.setAttribute("aria-hidden", "true");
         node.append(marker);
-        label.push("destino legal");
+        label.push(isCapture ? "captura posible" : "destino legal");
       }
       if (goal) label.push("objetivo");
       if (blocked) label.push("obstáculo");
@@ -379,7 +381,7 @@
       const piece = engine.get(square);
       if (piece?.color === engine.turn()) {
         selected = selected === square ? null : square;
-        updateMessage(selected ? "Ahora elige la casilla de destino." : "");
+        updateMessage(selected ? "Elige una casilla verde o una captura marcada con un aro." : "");
         render();
       } else if (selected) {
         const candidates = engine.moves({ square: selected, verbose: true }).filter((move) => move.to === square);

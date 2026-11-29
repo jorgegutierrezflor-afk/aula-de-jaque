@@ -273,10 +273,44 @@
     }
   };
 
+  const capturasDePiezas = {
+    'captura-peon': { origen: 'd4', ...square(
+      '6k1/8/8/2p5/3P4/8/8/4K3 w - - 0 1', ['d4'],
+      'Toca el peón negro que tu peón de d4 puede capturar.',
+      ['c5'], '¡Captura! Tu peón avanzó una casilla en diagonal.', 'Busca una pieza rival en diagonal hacia delante.'),
+    },
+    'captura-torre': { origen: 'd4', ...square(
+      '6k1/8/3p4/4p3/3R4/8/8/4K3 w - - 0 1', ['d4'],
+      '¿A cuál de los dos peones puede capturar tu torre de d4? Toca su casilla.',
+      ['d6'], '¡Captura! Tu torre siguió la columna d.', 'Desde la torre, sigue una línea recta por una fila o columna.'),
+    },
+    'captura-alfil': { origen: 'd4', ...square(
+      '6k1/8/4p3/4p3/3B4/8/8/4K3 w - - 0 1', ['d4'],
+      'Toca el peón negro que tu alfil de d4 puede capturar en diagonal.',
+      ['e5'], '¡Captura! Tu alfil llegó a e5 en diagonal.', 'Busca el peón que esté en una diagonal del alfil.'),
+    },
+    'captura-caballo': { origen: 'e4', ...square(
+      '6k1/8/5p2/4p3/4N3/8/8/4K3 w - - 0 1', ['e4'],
+      'Toca el peón negro que tu caballo de e4 puede capturar con un salto.',
+      ['f6'], '¡Captura! Tu caballo saltó en L hasta f6.', 'Desde e4, cuenta dos casillas y luego una hacia un lado.'),
+    },
+    'captura-dama': { origen: 'd4', ...square(
+      '6k1/8/1p6/1p6/3Q4/8/8/4K3 w - - 0 1', ['d4'],
+      'Tu dama de d4 puede capturar uno de los peones negros. Toca su casilla.',
+      ['b6'], '¡Captura! Tu dama recorrió la diagonal d4, c5, b6.', 'Busca un peón en la misma fila, columna o diagonal que la dama.'),
+    },
+    'captura-rey': { origen: 'e4', ...square(
+      '7k/8/8/8/4K3/3p1p2/6b1/8 w - - 0 1', ['e4'],
+      'Tu rey de e4 puede capturar un peón. El alfil negro de g2 protege al otro. Toca el peón que puedes capturar.',
+      ['d3'], '¡Captura segura! Ninguna pieza rival ataca d3.', 'El alfil protege al peón de f3. Elige una casilla segura.'),
+    },
+  };
+
   if (typeof module === 'object' && module.exports) {
     module.exports = lessons;
   } else {
     Object.assign(window.AulaAcademia.lessons, lessons);
     window.AulaAcademia.tableroInicial = position(initial, []);
+    window.AulaAcademia.capturasDePiezas = capturasDePiezas;
   }
 })();

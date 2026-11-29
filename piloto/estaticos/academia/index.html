@@ -38,7 +38,10 @@
           <div>
             <h1 tabindex="-1">Academia de <em>ajedrez</em></h1>
             <p class="page-lead">Del tablero a tu primera partida. Practica cada regla a tu ritmo.</p>
-            <a class="button secondary academia-guia-enlace" href="#aprende?guia">Abrir la guía para jugar</a>
+            <div class="academia-acciones academia-guia-enlace">
+              <a class="button primary" href="#aprende?movimientos">Aprende a mover las piezas</a>
+              <a class="button secondary" href="#aprende?guia">Abrir la guía para jugar</a>
+            </div>
           </div>
           <div class="academia-avance">
             <label for="academia-progreso">Avance de la Academia</label>
@@ -89,8 +92,12 @@
 
       <div id="academia-leccion" hidden>
         <div class="academia-volver">
-          <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+          <a class="back-link" id="academia-regresar" href="#aprende"><span aria-hidden="true">←</span> <span id="academia-regresar-texto">Todas las lecciones</span></a>
           <a class="button secondary" href="#aprende?guia">Guía para jugar</a>
+        </div>
+        <div id="academia-ruta-etapa" class="academia-ruta-etapa" hidden>
+          <span id="academia-ruta-numero"></span>
+          <span id="academia-puntos-pieza" aria-live="polite"></span>
         </div>
         <h1 id="academia-titulo" tabindex="-1"></h1>
         <p class="page-lead" id="academia-intro"></p>
@@ -124,6 +131,25 @@
           </section>
         </div>
       </div>
+
+      <article id="academia-movimientos" class="academia-movimientos" hidden>
+        <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+        <div class="academia-cabecera">
+          <div>
+            <h1 tabindex="-1">Aprende a mover las <em>piezas</em></h1>
+            <p class="page-lead">Empieza con el peón. Practica cómo se mueve cada pieza y úsala para capturar.</p>
+          </div>
+          <div class="academia-avance">
+            <label for="academia-movimientos-marcador">Mis puntos de práctica</label>
+            <p id="academia-movimientos-puntos">0 de 18 puntos</p>
+            <progress id="academia-movimientos-marcador" max="18" value="0" aria-describedby="academia-movimientos-puntos"></progress>
+            <p class="academia-nota">Ganas 1 punto la primera vez que resuelves cada actividad.</p>
+            <p class="academia-nota">El avance se guarda en tu perfil.</p>
+          </div>
+        </div>
+        <a class="button primary" id="academia-movimientos-entrar" href="#aprende?movimientos&amp;leccion=peon">Empezar con el peón</a>
+        <ol class="academia-etapas" id="academia-movimientos-etapas" role="list"></ol>
+      </article>
 
       <article id="academia-guia" class="academia-guia" hidden>
         <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>

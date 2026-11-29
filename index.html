@@ -50,8 +50,8 @@
             <h1 tabindex="-1">Cada jugada <em>cuenta.</em></h1>
             <p class="hero-intro">Aprende a mover las piezas, supera un reto y descubre tu próxima jugada.</p>
             <div class="hero-actions">
-              <a class="button primary" href="#minijuegos">Empezar a jugar <span aria-hidden="true">→</span></a>
-              <a class="button secondary" href="#aprende">Aprender desde cero</a>
+              <a class="button primary" href="#aprende?movimientos">Aprende a mover las piezas <span aria-hidden="true">→</span></a>
+              <a class="button secondary" href="#minijuegos">Empezar a jugar</a>
               <a class="button secondary" href="#perfil" data-piloto-destino="perfil" hidden>Entrar con mi código</a>
             </div>
           </div>
@@ -84,11 +84,11 @@
               <span class="module-description">Mira quién está en línea y elige cuánto dura la partida.</span>
               <span class="module-action">Ver estado <span aria-hidden="true">→</span></span>
             </a>
-            <a class="module-card module-orange" href="#aleatoria" data-module data-availability="pendiente">
+            <a class="module-card module-orange" href="#aleatoria" data-module data-availability="pendiente" data-piloto-tarjeta="aleatorias">
               <span class="module-icon" aria-hidden="true">⇄</span>
               <span class="module-status">Pendiente</span>
               <span class="module-name">Partida aleatoria</span>
-              <span class="module-description">Encuentra un rival del colegio con quien jugar.</span>
+              <span class="module-description">Encuentra a alguien de tu clase que también esté buscando partida.</span>
               <span class="module-action">Ver lo previsto <span aria-hidden="true">→</span></span>
             </a>
           </div>
@@ -285,7 +285,10 @@
           <div>
             <h1 tabindex="-1">Academia de <em>ajedrez</em></h1>
             <p class="page-lead">Del tablero a tu primera partida. Practica cada regla a tu ritmo.</p>
-            <a class="button secondary academia-guia-enlace" href="#aprende?guia">Abrir la guía para jugar</a>
+            <div class="academia-acciones academia-guia-enlace">
+              <a class="button primary" href="#aprende?movimientos">Aprende a mover las piezas</a>
+              <a class="button secondary" href="#aprende?guia">Abrir la guía para jugar</a>
+            </div>
           </div>
           <div class="academia-avance">
             <label for="academia-progreso">Avance de la Academia</label>
@@ -337,8 +340,12 @@
 
       <div id="academia-leccion" hidden>
         <div class="academia-volver">
-          <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+          <a class="back-link" id="academia-regresar" href="#aprende"><span aria-hidden="true">←</span> <span id="academia-regresar-texto">Todas las lecciones</span></a>
           <a class="button secondary" href="#aprende?guia">Guía para jugar</a>
+        </div>
+        <div id="academia-ruta-etapa" class="academia-ruta-etapa" hidden>
+          <span id="academia-ruta-numero"></span>
+          <span id="academia-puntos-pieza" aria-live="polite"></span>
         </div>
         <h1 id="academia-titulo" tabindex="-1"></h1>
         <p class="page-lead" id="academia-intro"></p>
@@ -372,6 +379,25 @@
           </section>
         </div>
       </div>
+
+      <article id="academia-movimientos" class="academia-movimientos" hidden>
+        <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+        <div class="academia-cabecera">
+          <div>
+            <h1 tabindex="-1">Aprende a mover las <em>piezas</em></h1>
+            <p class="page-lead">Empieza con el peón. Practica cómo se mueve cada pieza y úsala para capturar.</p>
+          </div>
+          <div class="academia-avance">
+            <label for="academia-movimientos-marcador">Mis puntos de práctica</label>
+            <p id="academia-movimientos-puntos">0 de 18 puntos</p>
+            <progress id="academia-movimientos-marcador" max="18" value="0" aria-describedby="academia-movimientos-puntos"></progress>
+            <p class="academia-nota">Ganas 1 punto la primera vez que resuelves cada actividad.</p>
+            <p class="academia-nota">El avance se guarda en este navegador. Para guardar tus próximas prácticas en tu perfil, entra con tu código y abre la Academia desde allí.</p>
+          </div>
+        </div>
+        <a class="button primary" id="academia-movimientos-entrar" href="#aprende?movimientos&amp;leccion=peon">Empezar con el peón</a>
+        <ol class="academia-etapas" id="academia-movimientos-etapas" role="list"></ol>
+      </article>
 
       <article id="academia-guia" class="academia-guia" hidden>
         <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
@@ -558,10 +584,11 @@
           <p id="ia-estado" class="feedback" role="status" aria-atomic="true">Elige una de tus piezas.</p>
           <fieldset id="ia-ayudas">
             <legend>Ayudas de aprendizaje</legend>
-            <label><input type="checkbox" id="ia-legales" checked> Mostrar las jugadas legales</label>
+            <label><input type="checkbox" id="ia-legales" checked> Iluminar los destinos posibles</label>
             <label><input type="checkbox" id="ia-amenazas"> Marcar mis piezas amenazadas</label>
+            <p class="ia-pistas-restantes" id="ia-pistas-restantes" role="status">Te quedan 3 pistas.</p>
             <div class="ia-acciones">
-              <button class="button secondary" id="ia-pista" type="button">Pedir una pista</button>
+              <button class="button secondary" id="ia-pista" type="button" aria-describedby="ia-pistas-restantes">Pedir una pista</button>
               <button class="button secondary" id="ia-deshacer" type="button">Deshacer jugada</button>
             </div>
           </fieldset>
@@ -598,10 +625,15 @@
     <section id="aleatoria" class="vista inner-page contenedor" data-nav="mesa" hidden>
       <a class="back-link" href="#mesa"><span aria-hidden="true">←</span> Mesa de juego</a>
       <h1 tabindex="-1">Partida <em>aleatoria</em></h1>
-      <div class="phase-panel">
+      <div class="phase-panel" data-piloto-pendiente>
         <p class="module-status">Pendiente · Fase 4</p>
         <h2>Encuentra un rival de tu colegio</h2>
         <p>Cuando el centro habilite este modo, podrás buscar partida entre el alumnado autorizado. El juego intentará encontrar a alguien de un nivel parecido al tuyo.</p>
+      </div>
+      <div class="phase-panel" data-piloto-activo hidden>
+        <h2>Elige el tiempo y busca partida</h2>
+        <p>Cuando alguien de tu clase elija la misma duración, podréis aceptar la partida.</p>
+        <a class="button primary" data-piloto-destino="aleatorias" href="#aleatoria" hidden>Buscar partida aleatoria <span aria-hidden="true">→</span></a>
       </div>
     </section>
 

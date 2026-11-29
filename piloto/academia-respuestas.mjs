@@ -15,4 +15,10 @@ export default {
   "movimientos-especiales": [["atacada"], ["d6"], ["caballo"]],
   "estrategias": [["f3"], ["f7"]],
   "primeras-partidas": [["h4"], ["empate"]],
+  "captura-peon": [["c5"]],
+  "captura-torre": [["d6"]],
+  "captura-alfil": [["e5"]],
+  "captura-caballo": [["f6"]],
+  "captura-dama": [["b6"]],
+  "captura-rey": [["d3"]],
 };

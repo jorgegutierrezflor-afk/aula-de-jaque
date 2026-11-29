@@ -1,10 +1,11 @@
-export const catalogue = [
+import { avataresNuevos } from "./avatares-tienda.mjs";
+
+const antiguos = [
   { id: "caballo-lila", nombre: "Caballo lila", categoria: "avatar", precio: 15, simbolo: "♞", descripcion: "Un caballo para tu perfil." },
   { id: "torre-menta", nombre: "Torre menta", categoria: "avatar", precio: 20, simbolo: "♜", descripcion: "Una torre para tu perfil." },
   { id: "corona", nombre: "Corona dorada", categoria: "accesorio", precio: 25, simbolo: "♛", descripcion: "Una corona decorativa." },
   { id: "noche", nombre: "Noche estrellada", categoria: "fondo", precio: 30, simbolo: "✦", descripcion: "Un fondo para tu perfil." },
-  { id: "madera", nombre: "Tablero de madera", categoria: "tablero", precio: 40, simbolo: "▦", descripcion: "Un diseño para tu inventario." },
-
+  { id: "madera", nombre: "Tablero de madera", categoria: "tablero", precio: 40, simbolo: "▦", descripcion: "Casillas crema y marrón con el aspecto de un tablero clásico." },
   { id: "buho-cobalto", nombre: "Búho Cobalto", categoria: "avatar", precio: 18, simbolo: "♟", descripcion: "Un búho azul con ojos curiosos y mejillas sonrosadas." },
   { id: "zorro-miel", nombre: "Zorro Miel", categoria: "avatar", precio: 18, simbolo: "♞", descripcion: "Un zorro terracota con un hocico color vainilla." },
   { id: "gato-nube", nombre: "Gato Nube", categoria: "avatar", precio: 18, simbolo: "♙", descripcion: "Un gato violeta con orejas suaves y bigotes pequeños." },
@@ -14,8 +15,57 @@ export const catalogue = [
   { id: "gafas-turquesa", nombre: "Gafas turquesa", categoria: "gafas", precio: 12, simbolo: "◈", descripcion: "Montura turquesa de esquinas redondeadas." },
   { id: "bufanda-naranja", nombre: "Bufanda naranja", categoria: "ropa", precio: 10, simbolo: "◒", descripcion: "Una bufanda cálida con dos flecos." },
   { id: "chaleco-noche", nombre: "Chaleco Noche", categoria: "ropa", precio: 15, simbolo: "✦", descripcion: "Un chaleco violeta con tres botones dorados." },
-  { id: "bosque", nombre: "Tablero Bosque", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas verdes claras y oscuras. Lo verás en tus tableros del club." },
-  { id: "oceano", nombre: "Tablero Océano", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas azul hielo y azul profundo. Lo verás en tus tableros del club." },
-  { id: "contraste", nombre: "Tablero Alto contraste", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas blanco marfil y gris oscuro. Lo verás en tus tableros del club." },
+  { id: "bosque", nombre: "Tablero Bosque", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas verdes claras y oscuras para tus tableros del club." },
+  { id: "oceano", nombre: "Tablero Océano", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas azul hielo y azul profundo para tus tableros del club." },
+  { id: "contraste", nombre: "Tablero Alto contraste", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas blanco marfil y gris oscuro para tus tableros del club." },
   { id: "piezas-amatista", nombre: "Piezas Amatista", categoria: "piezas", precio: 24, simbolo: "♘ ♟", descripcion: "Figuras en dorado claro y violeta oscuro para distinguir los dos bandos." },
+].map((articulo) => ({ ...articulo, precio: articulo.precio * 3 }));
+
+const accesorios = [
+  ["camiseta-lima", "Camiseta Lima", "superior", 27, "Camiseta verde con ribetes oscuros."],
+  ["camiseta-cometa", "Camiseta Cometa", "superior", 36, "Camiseta violeta con una estrella y su estela."],
+  ["camiseta-arcoiris", "Camiseta Arcoíris", "superior", 39, "Camiseta azul con tres bandas de colores."],
+  ["camisa-verano", "Camisa Verano", "superior", 45, "Una camisa clara con cuello y botones."],
+  ["camisa-cuadros", "Camisa de cuadros", "superior", 51, "Una camisa azul con cuadros y dos bolsillos."],
+  ["pantalon-vaquero", "Pantalón Vaquero", "inferior", 36, "Vaquero azul con costuras doradas."],
+  ["pantalon-coral", "Pantalón Coral", "inferior", 39, "Pantalón coral con puños doblados."],
+  ["falda-lavanda", "Falda Lavanda", "inferior", 36, "Falda violeta con pliegues y borde claro."],
+  ["falda-menta", "Falda Menta", "inferior", 39, "Falda verde con un cinturón amarillo."],
+  ["zapatos-nube", "Zapatos Nube", "zapatos", 30, "Zapatillas crema con cordones azules."],
+  ["zapatos-rayo", "Zapatos Rayo", "zapatos", 39, "Zapatillas moradas con un rayo dorado."],
+  ["collar-luna", "Collar Luna", "collar", 33, "Cadena con una luna dorada."],
+  ["collar-perlas", "Collar de perlas", "collar", 39, "Siete perlas pequeñas con un brillo suave."],
+  ["diadema-flores", "Diadema de flores", "diadema", 36, "Tres flores rosas y amarillas sobre una cinta verde."],
+  ["diadema-cometa", "Diadema Cometa", "diadema", 45, "Cinta azul con una estrella sobre la sien."],
+  ["pendientes-estrella", "Pendientes Estrella", "pendientes", 30, "Dos estrellas doradas que cuelgan de las orejas."],
+  ["pendientes-coral", "Pendientes Coral", "pendientes", 36, "Dos aros coral con brillo rosado."],
+  ["gafas-neon", "Gafas Neón", "gafas", 39, "Montura verde de esquinas redondeadas."],
+  ["gafas-corazon", "Gafas Corazón", "gafas", 45, "Montura rosa con dos lentes en forma de corazón."],
+  ["sombrero-explorador", "Sombrero Explorador", "sombrero", 51, "Sombrero color miel con cinta verde y ala ancha."],
+  ["gorro-fresa", "Gorro Fresa", "sombrero", 48, "Gorro rojo con semillas y hojas verdes."],
+  ["movil-lila", "Móvil Lila", "mano", 54, "Un móvil de juguete con una funda lila."],
+  ["juguete-cohete", "Cohete de juguete", "mano", 45, "Un cohete rojo y crema con una ventana redonda."],
+  ["muneca-aurora", "Muñeca Aurora", "mano", 54, "Muñeca con un vestido azul y un lazo rosado."],
+  ["squishy-nube", "Squishy Nube", "mano", 42, "Una nube blandita con mejillas rosas."],
+  ["squishy-fresa", "Squishy Fresa", "mano", 45, "Una fresa blandita con hojas verdes."],
+  ["capibara-coco", "Capibara Coco", "companero", 75, "Una capibara pequeña que acompaña a tu avatar."],
+  ["companero-pato", "Pato Amarillo", "companero", 60, "Un patito amarillo que acompaña a tu avatar."],
+].map(([id, nombre, categoria, precio, descripcion]) => ({ id, nombre, categoria, precio, descripcion, imagen: id, simbolo: "✦" }));
+
+const tableros = [
+  ["verde-lima", "Tablero Verde Lima", 66, "Casillas crema y verde hoja."],
+  ["lila", "Tablero Lila", 66, "Casillas lavanda y violeta oscuro."],
+  ["rosa", "Tablero Rosa", 69, "Casillas rosa pálido y frambuesa."],
+  ["naranja", "Tablero Naranja", 69, "Casillas albaricoque y terracota."],
+  ["rojo", "Tablero Rojo", 72, "Casillas crema rojizo y granate."],
+].map(([id, nombre, precio, descripcion]) => ({ id, nombre, precio, descripcion, categoria: "tablero", simbolo: "▦" }));
+
+export const catalogue = [
+  { id: "alba", nombre: "Alba", categoria: "avatar", precio: 0, simbolo: "♙", descripcion: "El avatar de inicio. Puedes conseguirlo gratis y equiparlo en tu perfil." },
+  ...antiguos,
+  ...avataresNuevos,
+  ...accesorios,
+  ...tableros,
+  { id: "piezas-cobalto", nombre: "Piezas Cobalto", categoria: "piezas", precio: 78, simbolo: "♘ ♟", descripcion: "Figuras clásicas con perfiles marcados y una base dorada." },
+  { id: "piezas-menta", nombre: "Piezas Menta", categoria: "piezas", precio: 84, simbolo: "♘ ♟", descripcion: "Figuras geométricas con bases escalonadas y detalles de color menta." },
 ];
