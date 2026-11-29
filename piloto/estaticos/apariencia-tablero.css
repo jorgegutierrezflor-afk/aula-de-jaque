@@ -1,0 +1,22 @@
+[data-aula-tablero="madera"] { --aula-casilla-clara: #f9e0b9; --aula-casilla-oscura: #a36e54; }
+[data-aula-tablero="bosque"] { --aula-casilla-clara: #e6f6df; --aula-casilla-oscura: #638166; }
+[data-aula-tablero="oceano"] { --aula-casilla-clara: #d9f0ff; --aula-casilla-oscura: #6083a3; }
+[data-aula-tablero="contraste"] { --aula-casilla-clara: #fff9ee; --aula-casilla-oscura: #55576b; }
+[data-aula-piezas="piezas-amatista"] {
+  --aula-pieza-clara: #fff0b8;
+  --aula-pieza-oscura: #4e326e;
+  --aula-borde-pieza: #573b79;
+}
+
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="w"][data-pieza="p"] { content: url("assets/avatares/amatista-wp.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="w"][data-pieza="n"] { content: url("assets/avatares/amatista-wn.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="w"][data-pieza="b"] { content: url("assets/avatares/amatista-wb.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="w"][data-pieza="r"] { content: url("assets/avatares/amatista-wr.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="w"][data-pieza="q"] { content: url("assets/avatares/amatista-wq.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="w"][data-pieza="k"] { content: url("assets/avatares/amatista-wk.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="p"] { content: url("assets/avatares/amatista-bp.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="n"] { content: url("assets/avatares/amatista-bn.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="b"] { content: url("assets/avatares/amatista-bb.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="r"] { content: url("assets/avatares/amatista-br.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="q"] { content: url("assets/avatares/amatista-bq.webp"); }
+[data-aula-piezas="piezas-amatista"] img.aula-pieza-imagen[data-lado="b"][data-pieza="k"] { content: url("assets/avatares/amatista-bk.webp"); }

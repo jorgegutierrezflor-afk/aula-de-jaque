@@ -27,7 +27,8 @@
 .arcade-tablero .arcade-seleccion { box-shadow: inset 0 0 0 3px #315978; }
 .arcade-tablero .arcade-pista { box-shadow: inset 0 0 0 3px #573986; }
 .arcade-tablero .arcade-obstaculo { background: #725845; color: #fff1d4; }
-.arcade-tablero .arcade-estrella { color: #56367d; font-size: clamp(.84rem, 3.4vw, 1.8rem); line-height: 1; }
+.arcade-tablero .arcade-objetivo { color: #56367d; font-size: clamp(.84rem, 3.4vw, 1.8rem); line-height: 1; }
+.arcade-tablero .arcade-obstaculo .arcade-objetivo { color: #fff1d4; }
 .arcade-tablero .arcade-con-simbolo .board-mark { position: absolute; right: 2px; bottom: 2px; font-size: .8rem; }
 .arcade-opciones .correct { background: #e4f0da; border-color: #acc29a; color: #27491e; }
 .arcade-opciones .incorrect { background: #fae5d9; border-color: #e1bca7; color: #6b3727; }

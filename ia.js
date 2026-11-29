@@ -18,7 +18,6 @@
   const ranksWhite = [8, 7, 6, 5, 4, 3, 2, 1];
   const filesWhite = [..."abcdefgh"];
   const pieceNames = { p: "peón", n: "caballo", b: "alfil", r: "torre", q: "dama", k: "rey" };
-  const symbols = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" };
   const arrows = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
   const other = (color) => color === "w" ? "b" : "w";
   const elapsed = () => window.performance.now();
@@ -246,10 +245,8 @@
       const piece = match.get(square);
       const threatened = showTargets && piece?.color === human && match.isAttacked(square, other(human));
       const checking = inCheck && piece?.color === turn && piece.type === "k";
-      element.classList.toggle("ia-ocupada", Boolean(piece));
       element.classList.toggle("ia-elegida", selected === square);
       element.classList.toggle("ia-ultima", square === previous?.from || square === previous?.to);
-      element.classList.toggle("ia-legal", targets.has(square));
       element.classList.toggle("ia-amenazada", threatened);
       element.classList.toggle("ia-jaque", checking);
       element.classList.toggle("ia-pista", square === hint?.from || square === hint?.to);
@@ -265,11 +262,19 @@
       element.setAttribute("aria-label", label.join(", "));
       element.replaceChildren();
       if (piece) {
-        const glyph = document.createElement("span");
-        glyph.className = "piece chess ia-pieza" + (piece.color === "w" ? " ia-pieza-blanca" : "");
-        glyph.setAttribute("aria-hidden", "true");
-        glyph.textContent = symbols[piece.type];
-        element.append(glyph);
+        const drawing = document.createElement("img");
+        drawing.className = "pieza-tablero";
+        drawing.src = "assets/piezas/" + piece.color + piece.type + ".png";
+        drawing.alt = "";
+        drawing.draggable = false;
+        drawing.setAttribute("aria-hidden", "true");
+        element.append(drawing);
+      }
+      if (targets.has(square)) {
+        const marker = document.createElement("span");
+        marker.className = piece ? "marca-destino captura" : "marca-destino";
+        marker.setAttribute("aria-hidden", "true");
+        element.append(marker);
       }
     }
     byId("ayudas").hidden = !learning || finished;

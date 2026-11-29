@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Problemas de ajedrez · Aula de Jaque</title>
+  <link rel="stylesheet" href="../estilos.css">
+  <link rel="stylesheet" href="../portada.css">
+  <link rel="stylesheet" href="../apariencia-tablero.css">
+  <link rel="stylesheet" href="problemas.css">
+  <script src="../apariencia-tablero.js" defer></script>
+  <script src="../presencia.js" defer></script>
+  <script src="problemas.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="contenedor header-inner">
+      <a class="brand" href="../">
+        <span class="brand-icon chess" aria-hidden="true">♞</span>
+        <span><strong>Aula de Jaque</strong><small>CEIP Vicente Tofiño</small></span>
+      </a>
+    </div>
+  </header>
+  <main id="contenido" class="contenedor inner-page" tabindex="-1">
+    <a class="back-link" href="../#perfil"><span aria-hidden="true">←</span> Mi perfil</a>
+    <h1>Problemas de <em>ajedrez</em></h1>
+    <p class="page-lead">Encuentra capturas, sal de un jaque y resuelve mates. Tu avance se guarda en tu perfil.</p>
+    <section class="activity problemas-acceso" id="problemas-acceso">
+      <p id="problemas-acceso-mensaje" role="status">Cargando tus problemas…</p>
+      <a class="button secondary" id="problemas-entrar" href="../#inicio" hidden>Volver al acceso</a>
+    </section>
+    <div id="problemas-area" hidden>
+      <div class="problemas-controles">
+        <div>
+          <label for="problemas-lista">Elige un problema</label>
+          <select id="problemas-lista"></select>
+        </div>
+        <p id="problemas-avance" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="problemas-juego">
+        <section class="problemas-panel" aria-labelledby="problemas-titulo">
+          <p id="problemas-nivel" class="module-status"></p>
+          <h2 id="problemas-titulo" tabindex="-1"></h2>
+          <p id="problemas-consigna"></p>
+          <p id="problemas-turno" class="problemas-turno"></p>
+          <div class="problemas-acciones">
+            <button class="button secondary" id="problemas-ver-pista" type="button" aria-controls="problemas-pista" aria-expanded="false">Ver pista</button>
+            <button class="button secondary" id="problemas-repetir" type="button">Reiniciar posición</button>
+            <button class="button primary" id="problemas-siguiente" type="button" hidden>Siguiente problema</button>
+          </div>
+          <p id="problemas-pista" class="problemas-pista" hidden></p>
+          <p class="feedback" id="problemas-mensaje" role="status" aria-atomic="true"></p>
+        </section>
+        <div>
+          <div id="problemas-tablero" class="board-frame" role="group" aria-label="Tablero de ajedrez" aria-describedby="problemas-uso"></div>
+          <p class="board-tip" id="problemas-uso">Toca una pieza y su destino. Con teclado, usa las flechas e Intro.</p>
+          <div id="problemas-coronar" class="problemas-coronar" role="group" aria-labelledby="problemas-coronar-titulo" hidden>
+            <h3 id="problemas-coronar-titulo">Elige la pieza de coronación</h3>
+            <div class="problemas-acciones">
+              <button class="button secondary" type="button" data-coronar="q">Dama</button>
+              <button class="button secondary" type="button" data-coronar="r">Torre</button>
+              <button class="button secondary" type="button" data-coronar="b">Alfil</button>
+              <button class="button secondary" type="button" data-coronar="n">Caballo</button>
+              <button class="button secondary" type="button" id="problemas-cancelar">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="contenedor footer-inner"><span><strong>Aula de Jaque</strong> · CEIP Vicente Tofiño</span></div></footer>
+</body>
+</html>

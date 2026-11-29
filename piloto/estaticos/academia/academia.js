@@ -6,6 +6,8 @@
   const overview = byId("portada");
   const lessonView = byId("leccion");
   if (!academy || !overview || !lessonView) return;
+  const guide = byId("guia");
+  const piecePath = document.getElementById("aprende").dataset.piezas || "assets/piezas/";
 
   const practice = byId("practica");
   const result = byId("resultado");
@@ -20,6 +22,18 @@
   const symbols = {
     peon: "♟", torre: "♜", alfil: "♝", caballo: "♞", dama: "♛", rey: "♚",
     capturas: "×", jaque: "♔", mate: "♚", "movimientos-especiales": "↔", estrategias: "✦", "primeras-partidas": "⚑",
+  };
+  const pieceImages = {
+    "♙": "wp", "♖": "wr", "♗": "wb", "♘": "wn", "♕": "wq", "♔": "wk",
+    "♟": "bp", "♜": "br", "♝": "bb", "♞": "bn", "♛": "bq", "♚": "bk",
+  };
+  const pieceMovement = {
+    peon: "Avanza de frente y captura en diagonal.",
+    torre: "Va en línea recta por una fila o columna.",
+    alfil: "Va en diagonal por casillas del mismo color.",
+    caballo: "Salta en forma de L.",
+    dama: "Va en línea recta o en diagonal.",
+    rey: "Da un paso a una casilla segura en cualquier dirección.",
   };
   const arrows = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
   const progress = { completed: new Set(), resumes: new Map() };
@@ -51,13 +65,37 @@
     return item;
   }
 
+  function addPiece(parent, symbol, className) {
+    const [side, kind] = pieceImages[symbol];
+    const piece = document.createElement("img");
+    piece.className = `${className} aula-pieza-imagen`;
+    piece.dataset.lado = side;
+    piece.dataset.pieza = kind;
+    piece.alt = "";
+    piece.width = 96;
+    piece.height = 96;
+    piece.draggable = false;
+    piece.addEventListener("error", () => {
+      const fallback = document.createElement("span");
+      fallback.className = `${className} chess academia-pieza-reserva`;
+      fallback.setAttribute("aria-hidden", "true");
+      fallback.textContent = symbol;
+      piece.replaceWith(fallback);
+    }, { once: true });
+    piece.src = `${piecePath}${side}${kind}.png`;
+    parent.append(piece);
+  }
+
   function makeLessonCard(id, color) {
     const entry = academy.lessons[id];
     const card = document.createElement("a");
     card.className = `module-card module-${color} academia-tarjeta`;
     card.href = `#aprende?leccion=${id}`;
     card.dataset.leccion = id;
-    addText(card, "span", "module-icon chess", symbols[id]).setAttribute("aria-hidden", "true");
+    const icon = addText(card, "span", "module-icon", "");
+    icon.setAttribute("aria-hidden", "true");
+    if (pieceImages[symbols[id]]) addPiece(icon, symbols[id], "academia-icono-pieza");
+    else icon.textContent = symbols[id];
     addText(card, "span", "module-status", "Por hacer").setAttribute("data-estado-leccion", "");
     addText(card, "span", "module-name", `${ids.indexOf(id) + 1}. ${entry.title}`);
     addText(card, "span", "module-description", entry.summary);
@@ -172,8 +210,7 @@
           parts.push(piece.description);
           occupied.push(`${value}, ${piece.description}`);
           square.classList.add("academia-casilla-con-pieza");
-          const glyph = addText(square, "span", "academia-pieza-tablero piece chess", piece.symbol);
-          glyph.setAttribute("aria-hidden", "true");
+          addPiece(square, piece.symbol, "academia-pieza-tablero");
         }
         if (interactive) {
           const label = parts.join(", ");
@@ -217,8 +254,8 @@
     if (!interactive) {
       frame.classList.add("academia-tablero-estatico");
       grid.setAttribute("aria-hidden", "true");
-      const description = [occupied.length ? `Posición: ${occupied.join("; ")}.` : "Tablero vacío."];
-      if (marked.length) description.push(`Casillas marcadas: ${marked.join(", ")}.`);
+      const description = occupied.length ? occupied.map((entry) => `${entry}.`) : ["Tablero vacío."];
+      if (marked.length) description.push(`Casillas marcadas ${marked.join(", ")}.`);
       addText(frame, "p", "sr-only", description.join(" "));
     }
     host.append(frame);
@@ -228,7 +265,9 @@
   function makeChoices(host, activity) {
     if (activity.board) makeBoard(host, activity.board, false);
     if (activity.symbol) {
-      addText(host, "span", "academia-pieza chess", activity.symbol).setAttribute("aria-hidden", "true");
+      const illustration = addText(host, "span", "academia-pieza", "");
+      illustration.setAttribute("aria-hidden", "true");
+      addPiece(illustration, activity.symbol, "academia-pieza-ilustracion");
     }
     if (activity.description) addText(host, "p", "academia-pieza-clave", activity.description);
     const choices = document.createElement("div");
@@ -372,23 +411,22 @@
     lessonView.hidden = false;
     byId("titulo").textContent = lesson.title;
     byId("intro").textContent = lesson.summary;
-    const explanation = lesson.explanation.map((text) => {
-      const paragraph = document.createElement("p");
-      paragraph.textContent = text;
-      return paragraph;
-    });
     const reading = byId("explicacion");
-    reading.replaceChildren(...explanation);
+    reading.replaceChildren();
+    addText(reading, "h2", "", pieceMovement[id] ? "Cómo se mueve" : "Antes de practicar");
+    const steps = document.createElement("ol");
+    for (const text of lesson.explanation) addText(steps, "li", "", text);
+    reading.append(steps);
     if (id === "piezas") {
       const glossary = document.createElement("ul");
       glossary.className = "academia-glosario";
-      for (const { symbol, label } of academy.pieces) {
+      for (const { id: pieceId, symbol, label } of academy.pieces) {
         const item = document.createElement("li");
-        const glyph = document.createElement("span");
-        glyph.className = "chess";
-        glyph.setAttribute("aria-hidden", "true");
-        glyph.textContent = symbol;
-        item.append(glyph, document.createTextNode(label));
+        const link = document.createElement("a");
+        link.href = `#aprende?leccion=${pieceId}`;
+        addPiece(link, symbol, "academia-icono-pieza");
+        link.append(document.createTextNode(label));
+        item.append(link);
         glossary.append(item);
       }
       reading.append(glossary);
@@ -401,11 +439,39 @@
     if (focus) byId("titulo").focus();
   }
 
+  function renderGuide() {
+    const board = byId("guia-tablero");
+    if (board.hasChildNodes()) return;
+    makeBoard(board, academy.tableroInicial, false);
+    const list = byId("guia-piezas");
+    for (const { id, symbol, label } of academy.pieces) {
+      const item = document.createElement("li");
+      addPiece(item, symbol, "academia-icono-pieza");
+      const movement = document.createElement("div");
+      const link = addText(movement, "a", "", label);
+      link.href = `#aprende?leccion=${id}`;
+      addText(movement, "p", "", pieceMovement[id]);
+      item.append(movement);
+      list.append(item);
+    }
+  }
+
   function navigate(focus = false) {
     const [route, search] = location.hash.slice(1).split("?", 2);
     if (route && route !== "aprende") return;
     showMessage(byId("estado"), "");
-    const selected = new URLSearchParams(search).get("leccion");
+    const query = new URLSearchParams(search);
+    const showGuide = Boolean(guide && query.has("guia"));
+    if (guide) guide.hidden = !showGuide;
+    if (showGuide) {
+      lesson = null;
+      overview.hidden = true;
+      lessonView.hidden = true;
+      renderGuide();
+      if (focus) guide.querySelector("h1").focus();
+      return;
+    }
+    const selected = query.get("leccion");
     if (ids.includes(selected)) {
       renderLesson(selected, focus);
       return;
@@ -436,6 +502,7 @@
   try {
     const saved = await academyRequest();
     if (!saved) return;
+    window.AulaPresencia?.iniciar();
     storeProgress(saved);
     renderUnits();
     refreshProgress();
@@ -443,6 +510,12 @@
     document.getElementById("aprende").hidden = false;
     window.addEventListener("hashchange", () => navigate(true));
     navigate();
+    if (window.AulaApariencia) {
+      fetch("/api/perfil", { cache: "no-store", credentials: "same-origin" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((data) => window.AulaApariencia.aplicar(data?.equipados))
+        .catch(() => {});
+    }
   } catch {
     showMessage(byId("estado"), "No se pudo cargar la Academia. Comprueba la conexión y vuelve a intentarlo.", "retry");
     retryLoad.hidden = false;

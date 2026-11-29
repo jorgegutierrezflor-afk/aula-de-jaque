@@ -13,7 +13,8 @@
   const ranks = [8, 7, 6, 5, 4, 3, 2, 1];
   const squares = ranks.flatMap((rank) => files.map((file) => file + rank));
   const directions = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-  const glyphs = { w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" }, b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" } };
+  const glyphCodes = { "♔": "wk", "♕": "wq", "♖": "wr", "♗": "wb", "♘": "wn", "♙": "wp",
+    "♚": "bk", "♛": "bq", "♜": "br", "♝": "bb", "♞": "bn", "♟": "bp" };
   const names = { k: "rey", q: "dama", r: "torre", b: "alfil", n: "caballo", p: "peón" };
   const completed = loadCompleted();
   const badges = new Map();
@@ -44,13 +45,26 @@
     return node;
   }
 
+  function pieceImage(code) {
+    const image = document.createElement("img");
+    image.className = "pieza-tablero";
+    image.src = "assets/piezas/" + code + ".png";
+    image.alt = "";
+    image.draggable = false;
+    image.setAttribute("aria-hidden", "true");
+    return image;
+  }
+
   function makeCatalog() {
     for (const item of games) {
       const card = document.createElement("a");
       card.className = "tile tile-lavender";
       card.href = "#arcade?juego=" + item.id;
       card.dataset.arcadeJuego = item.id;
-      const icon = textElement("span", "tile-icon chess", item.icon || "♟");
+      const icon = textElement("span", "tile-icon chess", "");
+      const code = glyphCodes[item.icon || "♟"];
+      if (code) icon.append(pieceImage(code));
+      else icon.textContent = item.icon;
       icon.setAttribute("aria-hidden", "true");
       const badge = textElement("span", "arcade-catalogo-logro", "✓ Actividad superada");
       badge.hidden = !completed.has(item.id);
@@ -127,12 +141,22 @@
 
     const hadFocus = grid.contains(document.activeElement);
     const pieces = position();
+    const canChoose = interactive && !solved && !expired && !promotion;
+    const destinations = new Set();
+    if (canChoose && path) {
+      for (const square of squares) {
+        if (pathIsLegal(path.at, square)) destinations.add(square);
+      }
+    } else if (canChoose && engine && selected) {
+      for (const move of engine.moves({ square: selected, verbose: true })) destinations.add(move.to);
+    }
     grid.replaceChildren();
     for (const [i, square] of squares.entries()) {
       const piece = pieces[square];
       const blocked = round.blocked?.includes(square);
       const goal = path?.goals.has(square);
       const marked = round.board?.highlight?.includes(square);
+      const legal = destinations.has(square);
       const dark = (i + Math.floor(i / 8)) % 2 === 1;
       const node = document.createElement(interactive ? "button" : "div");
       node.className = "square";
@@ -145,21 +169,29 @@
       node.classList.toggle("arcade-con-simbolo", Boolean(piece));
       const label = [square, dark ? "casilla oscura" : "casilla clara"];
       if (piece) {
-        const symbol = typeof piece === "string" ? piece : piece.symbol || glyphs[piece.color]?.[piece.type];
-        const kind = Object.entries(glyphs.w).find(([, glyph]) => glyph === symbol)?.[0] ||
-          Object.entries(glyphs.b).find(([, glyph]) => glyph === symbol)?.[0];
-        const info = typeof piece === "string" ? names[kind] : piece.description || names[piece.type] || names[kind];
-        const side = typeof piece === "object" ? piece.color : (Object.values(glyphs.w).includes(symbol) ? "w" : "b");
-        const feminine = kind === "q" || kind === "r";
-        const color = side === "w" ? (feminine ? "blanca" : "blanco") : (feminine ? "negra" : "negro");
-        const drawing = textElement("span", "piece chess", symbol || "");
-        drawing.setAttribute("aria-hidden", "true");
-        node.append(drawing);
-        if (info) label.push([info, color].filter(Boolean).join(" "));
+        const symbol = typeof piece === "string" ? piece : piece.symbol;
+        const code = piece.color && piece.type ? piece.color + piece.type : glyphCodes[symbol];
+        if (code) {
+          node.append(pieceImage(code));
+          const [side, kind] = code;
+          label.push(piece.description || names[kind] + (side === "w" ? " de las blancas" : " de las negras"));
+        } else if (symbol) {
+          const drawing = textElement("span", "piece chess", symbol);
+          drawing.setAttribute("aria-hidden", "true");
+          node.append(drawing);
+          if (piece.description) label.push(piece.description);
+        }
       } else if (goal || blocked || marked) {
-        const icon = textElement("span", "arcade-estrella", blocked ? "×" : "✦");
-        icon.setAttribute("aria-hidden", "true");
-        node.append(icon);
+        const symbol = blocked ? "×" : marked ? "•" : (game.id === "busqueda-tesoro" ? "✦" : "⚑");
+        const marker = textElement("span", "arcade-objetivo", symbol);
+        marker.setAttribute("aria-hidden", "true");
+        node.append(marker);
+      }
+      if (legal) {
+        const marker = textElement("span", piece || goal ? "marca-destino captura" : "marca-destino", "");
+        marker.setAttribute("aria-hidden", "true");
+        node.append(marker);
+        label.push("destino legal");
       }
       if (goal) label.push("objetivo");
       if (blocked) label.push("obstáculo");

@@ -84,17 +84,11 @@
   background: var(--card);
 }
 .ia-promocion p { font-weight: 800; }
-.ia-tablero .ia-pieza { z-index: 1; pointer-events: none; }
-.ia-tablero .ia-pieza-blanca {
-  color: #fffaf0;
-  text-shadow: -1px -1px #302416, 1px -1px #302416, -1px 1px #302416, 1px 1px #302416;
-}
 .ia-tablero .ia-ultima { background: #e4d294; }
 .ia-tablero .ia-ultima.dark { background: #bca362; }
 .ia-tablero .ia-elegida { background: #a6c7d1; }
 .ia-tablero .ia-jaque { background: #f4a7a0; }
 .ia-tablero .ia-amenazada::before,
-.ia-tablero .ia-legal::before,
 .ia-tablero .ia-pista::before {
   position: absolute;
   pointer-events: none;
@@ -103,18 +97,6 @@
 .ia-tablero .ia-amenazada::before {
   inset: 1px;
   border: 2px dashed #9b332c;
-}
-.ia-tablero .ia-legal::before {
-  width: 28%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #306454;
-}
-.ia-tablero .ia-legal.ia-ocupada::before {
-  inset: 4px;
-  width: auto;
-  border: 3px solid #306454;
-  background: transparent;
 }
 .ia-tablero .ia-pista::before {
   inset: 3px;

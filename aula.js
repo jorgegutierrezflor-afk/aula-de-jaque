@@ -75,6 +75,7 @@ function decorateSquare(square, button) {
   const hasPiece = moved ? state.answer === square : origin;
   const correctSquare = state.answer === square;
   const wrongSquare = state.tries.has(square);
+  const legalHint = !state.answer && !hint.hidden && state.question.from && correct(state.question, square);
   const label = [square];
 
   button.classList.toggle("origin", origin && !moved);
@@ -90,12 +91,21 @@ function decorateSquare(square, button) {
   button.tabIndex = !state.answer && square === state.focusSquare ? 0 : -1;
 
   if (hasPiece) {
-    const piece = document.createElement("span");
-    piece.className = "piece chess";
+    const piece = document.createElement("img");
+    piece.className = "pieza-tablero";
+    piece.src = "assets/piezas/" + (state.game === "caballo" ? "wn" : "wr") + ".png";
+    piece.alt = "";
+    piece.draggable = false;
     piece.setAttribute("aria-hidden", "true");
-    piece.textContent = state.game === "caballo" ? "♞" : "♜";
     button.append(piece);
     label.push(games[state.game].piece);
+  }
+  if (legalHint) {
+    const marker = document.createElement("span");
+    marker.className = "marca-destino";
+    marker.setAttribute("aria-hidden", "true");
+    button.append(marker);
+    label.push("destino posible");
   }
   if (correctSquare || wrongSquare) {
     const mark = document.createElement("span");
@@ -136,6 +146,9 @@ function setHint(open) {
   hint.hidden = !open;
   hintButton.textContent = open ? "Ocultar pista" : "Ver pista";
   hintButton.setAttribute("aria-expanded", String(open));
+  if (open && !state.answer && state.question.from) {
+    hint.textContent = games[state.game].hint + " Los círculos marcan las casillas a las que puedes mover.";
+  }
 }
 
 function renderRound() {
@@ -253,7 +266,10 @@ board.addEventListener("keydown", (event) => {
   boardButtons.get(target).focus();
 });
 
-hintButton.addEventListener("click", () => setHint(hint.hidden));
+hintButton.addEventListener("click", () => {
+  setHint(hint.hidden);
+  renderBoard();
+});
 next.addEventListener("click", () => {
   if (state.number === totalRounds) {
     play.hidden = true;

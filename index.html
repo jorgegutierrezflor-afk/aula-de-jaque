@@ -77,11 +77,11 @@
               <span class="module-description">Elige un nivel y juega una partida contra el ordenador.</span>
               <span class="module-action">Preparar una partida <span aria-hidden="true">→</span></span>
             </a>
-            <a class="module-card module-green" href="#companero" data-module data-availability="desarrollo">
+            <a class="module-card module-green" href="#companero" data-module data-availability="desarrollo" data-piloto-tarjeta="clase">
               <span class="module-icon chess" aria-hidden="true">♟♟</span>
               <span class="module-status">En desarrollo</span>
               <span class="module-name">Reta a un compañero</span>
-              <span class="module-description">Invita a otro jugador del colegio a una partida.</span>
+              <span class="module-description">Mira quién está en línea y elige cuánto dura la partida.</span>
               <span class="module-action">Ver estado <span aria-hidden="true">→</span></span>
             </a>
             <a class="module-card module-orange" href="#aleatoria" data-module data-availability="pendiente">
@@ -111,13 +111,20 @@
               <span class="module-description">Resuelve el reto de la semana en pareja.</span>
               <span class="module-action">Abrir el reto <span aria-hidden="true">→</span></span>
             </a>
+            <a class="module-card module-green" href="#minijuegos" data-module data-availability="disponible" data-piloto-destino="problemas" hidden>
+              <span class="module-icon chess" aria-hidden="true">♜</span>
+              <span class="module-status">Con tu código</span>
+              <span class="module-name">Problemas de ajedrez</span>
+              <span class="module-description">Encuentra la jugada, pide una pista y guarda tus aciertos.</span>
+              <span class="module-action">Resolver un problema <span aria-hidden="true">→</span></span>
+            </a>
           </div>
         </section>
 
         <section class="module-section" id="colegio" data-home-group aria-labelledby="colegio-titulo">
           <h2 id="colegio-titulo" tabindex="-1">En el colegio</h2>
           <div class="module-grid">
-            <a class="module-card module-gold" href="#torneos" data-module data-availability="disponible">
+            <a class="module-card module-gold" href="#torneos" data-module data-availability="disponible" data-piloto-tarjeta="torneos">
               <span class="module-icon chess" aria-hidden="true">♛</span>
               <span class="module-status">Guía disponible</span>
               <span class="module-name">Liga escolar y torneos</span>
@@ -278,6 +285,7 @@
           <div>
             <h1 tabindex="-1">Academia de <em>ajedrez</em></h1>
             <p class="page-lead">Del tablero a tu primera partida. Practica cada regla a tu ritmo.</p>
+            <a class="button secondary academia-guia-enlace" href="#aprende?guia">Abrir la guía para jugar</a>
           </div>
           <div class="academia-avance">
             <label for="academia-progreso">Avance de la Academia</label>
@@ -307,7 +315,7 @@
             <span class="module-action">Abrir lección <span aria-hidden="true">→</span></span>
           </a>
           <a class="module-card module-orange academia-tarjeta" href="#aprende?leccion=piezas" data-leccion="piezas">
-            <span class="module-icon chess" aria-hidden="true">♞</span>
+            <span class="module-icon" aria-hidden="true"><img class="academia-icono-pieza aula-pieza-imagen" data-lado="b" data-pieza="n" src="assets/piezas/bn.png" alt="" width="96" height="96"></span>
             <span class="module-status" data-estado-leccion>Sin empezar</span>
             <span class="module-name">3. Las piezas</span>
             <span class="module-description">Reconoce el peón, la torre, el alfil, el caballo, la dama y el rey.</span>
@@ -328,7 +336,10 @@
       </div>
 
       <div id="academia-leccion" hidden>
-        <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+        <div class="academia-volver">
+          <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+          <a class="button secondary" href="#aprende?guia">Guía para jugar</a>
+        </div>
         <h1 id="academia-titulo" tabindex="-1"></h1>
         <p class="page-lead" id="academia-intro"></p>
         <div class="academia-explicacion" id="academia-explicacion"></div>
@@ -361,6 +372,53 @@
           </section>
         </div>
       </div>
+
+      <article id="academia-guia" class="academia-guia" hidden>
+        <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+        <h1 tabindex="-1">Guía para jugar al <em>ajedrez</em></h1>
+        <p class="page-lead">Prepara el tablero, aprende los movimientos y juega tu primera partida.</p>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-tablero-titulo">
+          <div>
+            <h2 id="academia-guia-tablero-titulo">1. Coloca las piezas</h2>
+            <ol>
+              <li>Gira el tablero hasta ver una casilla clara en la esquina de abajo a tu derecha.</li>
+              <li>Coloca las torres en las esquinas. A su lado van los caballos y luego los alfiles.</li>
+              <li>En el centro, coloca la dama en una casilla de su color y el rey en la casilla que queda.</li>
+              <li>Pon los ocho peones de cada color en la fila que queda delante de sus otras piezas.</li>
+            </ol>
+          </div>
+          <figure>
+            <div id="academia-guia-tablero"></div>
+            <figcaption>Posición inicial con las blancas abajo.</figcaption>
+          </figure>
+        </section>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-piezas-titulo">
+          <h2 id="academia-guia-piezas-titulo">2. Mueve una pieza por turno</h2>
+          <p>Empiezan las blancas. Si llegas a una casilla ocupada por una pieza rival, la capturas y la retiras. Solo puedes parar en casillas libres o con piezas rivales. El caballo puede saltar por encima de otras piezas.</p>
+          <ul id="academia-guia-piezas" class="academia-guia-piezas"></ul>
+        </section>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-reglas-titulo">
+          <h2 id="academia-guia-reglas-titulo">3. Protege a tu rey</h2>
+          <ul>
+            <li><strong>Jaque.</strong> Tu rey está atacado. En tu turno, ponlo a salvo.</li>
+            <li><strong>Jaque mate.</strong> El rey está en jaque y ninguna jugada lo salva. Gana quien da el mate.</li>
+            <li><strong>Tablas.</strong> La partida termina en empate. Puede suceder, por ejemplo, si al jugador que tiene el turno no le quedan jugadas legales y su rey no está en jaque.</li>
+          </ul>
+          <p>Cuando ya sepas mover las piezas, practica el <a href="#aprende?leccion=movimientos-especiales">enroque, la captura al paso y la coronación</a>.</p>
+        </section>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-partida-titulo">
+          <h2 id="academia-guia-partida-titulo">4. Juega una partida</h2>
+          <p>Al principio, intenta ocupar el centro con tus peones y sacar los caballos y los alfiles. Antes de mover, comprueba si tu rey está seguro y mira qué amenaza tu rival.</p>
+          <div class="academia-acciones">
+            <a class="button primary" href="#aprende?leccion=primeras-partidas">Practicar mis primeras jugadas</a>
+            <a class="button secondary" href="#inteligencia">Jugar contra el ordenador</a>
+          </div>
+        </section>
+      </article>
     </section>
 
     <section id="reto" data-nav="aprender" class="vista inner-page contenedor" hidden>
@@ -411,7 +469,12 @@
     <section id="torneos" data-nav="colegio" class="vista inner-page contenedor" hidden>
       <a class="back-link" href="#inicio"><span aria-hidden="true">←</span> Inicio</a>
       <h1 tabindex="-1">Liga escolar y <em>torneos</em></h1>
-      <p class="page-lead">Empieza con un encuentro amistoso. La liga y la gestión de torneos se incorporarán en la fase 5.</p>
+      <p class="page-lead">Organiza un torneo con tus compañeros o prepara un encuentro en el aula.</p>
+      <div class="phase-panel" data-piloto-activo hidden>
+        <h2>Crea un torneo para tu clase</h2>
+        <p>Elige el tiempo por jugador, abre las inscripciones y consulta los emparejamientos.</p>
+        <a class="button primary" data-piloto-destino="torneos" href="#torneos" hidden>Abrir torneos <span aria-hidden="true">→</span></a>
+      </div>
       <article class="activity">
         <h2>Prepara un encuentro amistoso</h2>
         <ol>
@@ -520,10 +583,15 @@
     <section id="companero" class="vista inner-page contenedor" data-nav="mesa" hidden>
       <a class="back-link" href="#mesa"><span aria-hidden="true">←</span> Mesa de juego</a>
       <h1 tabindex="-1">Reta a <em>un compañero</em></h1>
-      <div class="phase-panel">
+      <div class="phase-panel" data-piloto-pendiente>
         <p class="module-status">En desarrollo · Fase 4</p>
         <h2>Una partida entre compañeros del colegio</h2>
         <p>Ya se probó una primera versión de las salas privadas por código. Antes de abrir los retos al alumnado, el colegio revisará el acceso y las opciones de privacidad.</p>
+      </div>
+      <div class="phase-panel" data-piloto-activo hidden>
+        <h2>Juega con gente de tu clase</h2>
+        <p>Entra con tu código para ver quién está en línea, enviar un reto o consultar la clasificación.</p>
+        <a class="button primary" data-piloto-destino="clase" href="#companero" hidden>Abrir mi clase <span aria-hidden="true">→</span></a>
       </div>
     </section>
 

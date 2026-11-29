@@ -9,10 +9,13 @@
   <link rel="stylesheet" href="portada.css">
   <link rel="stylesheet" href="piloto.css">
   <link rel="stylesheet" href="docente.css">
+  <link rel="stylesheet" href="apariencia-tablero.css">
   <link rel="stylesheet" href="alumno.css">
 
+  <script src="presencia.js" defer></script>
   <script src="piloto.js" defer></script>
   <script src="docente.js" defer></script>
+  <script src="apariencia-tablero.js" defer></script>
   <script src="alumno.js" defer></script>
 </head>
 <body>
@@ -26,6 +29,8 @@
       <nav class="fase3-menu" id="fase3-nav" aria-label="Navegación de perfiles" hidden>
         <a href="#gestion-docente" data-fase3-rol="docente">Panel docente</a>
         <a href="#perfil" data-fase3-rol="alumno">Mi perfil</a>
+        <a href="clase/" data-fase3-rol="alumno" data-fase3-alias>Mi clase</a>
+        <a href="problemas/" data-fase3-rol="alumno" data-fase3-alias>Problemas</a>
         <a href="#tienda" data-fase3-rol="alumno">Tienda</a>
         <button type="button" class="button secondary" id="fase3-salir">Cerrar sesión</button>
       </nav>
@@ -58,11 +63,14 @@
         <article class="fase3-card">
           <span class="fase3-icono chess" aria-hidden="true">♞</span>
           <h2>Entra con un código</h2>
-          <p id="fase3-codigo-ayuda">Usa el código que te entregue tu docente. Guárdalo y úsalo cada vez que quieras entrar.</p>
+          <p id="fase3-codigo-ayuda">Escribe el código que te dio tu profe. Pulsa <strong>Ver código</strong> para comprobarlo y guárdalo para la próxima vez.</p>
           <form id="fase3-form" class="fase3-form">
             <div class="fase3-campo">
               <label for="fase3-codigo">Tu código</label>
-              <input id="fase3-codigo" name="codigo" type="password" autocomplete="off" spellcheck="false" maxlength="150" required aria-describedby="fase3-codigo-ayuda">
+              <div class="fase3-codigo-entrada">
+                <input id="fase3-codigo" name="codigo" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="150" required aria-describedby="fase3-codigo-ayuda">
+                <button class="button secondary" id="fase3-mostrar-codigo" type="button" aria-controls="fase3-codigo" aria-pressed="false">Ver código</button>
+              </div>
             </div>
             <button class="button primary" id="fase3-entrar" type="submit">Entrar</button>
           </form>
@@ -97,7 +105,7 @@
           <h2 id="docente-grupos-titulo" tabindex="-1">Cursos y grupos</h2>
           <form id="docente-crear-lote" class="docente-lote">
             <h3>Generar códigos de acceso</h3>
-            <p>Cada código abre un perfil del grupo. El alumno elige su alias al entrar y puede volver con el mismo código.</p>
+            <p>Los nuevos códigos tienen ocho caracteres seguidos. El alumnado elige su alias y usa el mismo código cada vez que entra.</p>
             <div class="docente-lote-controles">
               <div class="docente-campo docente-curso">
                 <label for="docente-curso">Curso o grupo</label>
@@ -208,7 +216,11 @@
             <section class="f3-panel" aria-labelledby="f3-progreso-titulo">
               <h2 id="f3-progreso-titulo">Mi progreso</h2>
               <dl id="f3-progreso" class="f3-progreso"></dl>
-              <a class="button primary" href="academia/">Abrir mi Academia <span aria-hidden="true">→</span></a>
+              <div class="f3-articulo-acciones">
+                <a class="button primary" href="academia/">Abrir mi Academia <span aria-hidden="true">→</span></a>
+                <a class="button secondary" href="problemas/">Resolver problemas</a>
+                <a class="button secondary" href="clase/">Abrir mi clase</a>
+              </div>
             </section>
             <section class="f3-panel" aria-labelledby="f3-insignias-titulo">
               <h2 id="f3-insignias-titulo">Mis insignias</h2>

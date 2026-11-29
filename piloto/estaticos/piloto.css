@@ -46,3 +46,6 @@
 }
 
 .fase3-accesos { grid-template-columns: minmax(0, 540px); }
+.fase3-codigo-entrada { display: flex; align-items: stretch; gap: .45rem; flex-wrap: wrap; }
+.fase3-codigo-entrada input { flex: 1 1 11rem; min-width: 0; font-size: 1.12rem; }
+.fase3-codigo-entrada button { min-height: 44px; }

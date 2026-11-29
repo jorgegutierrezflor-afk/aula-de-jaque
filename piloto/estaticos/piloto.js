@@ -5,6 +5,9 @@
   const views = [...document.querySelectorAll(".vista")];
   const links = [...at("nav").querySelectorAll("[data-fase3-rol]")];
   const roles = { "gestion-docente": "docente", perfil: "alumno", tienda: "alumno" };
+  const destinations = { clase: "clase/", torneos: "clase/#torneos", problemas: "problemas/" };
+  const requestedDestination = new URLSearchParams(location.search).get("ir");
+  const next = Object.hasOwn(destinations, requestedDestination) ? destinations[requestedDestination] : "";
   let session = null;
   let available = false;
   let busy = true;
@@ -33,6 +36,11 @@
   }
   window.AulaFase3 = { request };
 
+  function syncPresence() {
+    if (session?.rol === "alumno" && session.alias) window.AulaPresencia.iniciar();
+    else window.AulaPresencia.detener();
+  }
+
   function message(text = "", tone = "") {
     const status = at("mensaje");
     status.textContent = text;
@@ -50,7 +58,7 @@
     at("accesos").hidden = Boolean(session) || !available;
     at("sesion").hidden = !session;
     for (const link of links) {
-      link.hidden = link.dataset.fase3Rol !== session?.rol;
+      link.hidden = link.dataset.fase3Rol !== session?.rol || (link.hasAttribute("data-fase3-alias") && !session.alias);
       if (link.hash === "#" + target) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
@@ -70,6 +78,11 @@
     const requested = location.hash.slice(1) || "inicio";
     const role = roles[requested];
     const target = role && role === session?.rol ? requested : "inicio";
+    syncPresence();
+    if (next && target === "perfil" && session.alias) {
+      location.replace(next);
+      return;
+    }
     visibleView = target;
     if (target !== "gestion-docente") window.AulaDocente?.ocultar?.();
     if (!["perfil", "tienda"].includes(target)) window.AulaAlumno?.ocultar?.();
@@ -102,6 +115,7 @@
       if (!result.perfil) throw new Error("El código no abrió una sesión.");
       session = result.perfil;
       at("form").reset();
+      toggleCode(false);
       const hash = session.rol === "docente" ? "#gestion-docente" : location.hash === "#tienda" ? "#tienda" : "#perfil";
       if (location.hash !== hash) location.hash = hash;
       else await route();
@@ -112,6 +126,14 @@
       setBusy(false);
     }
   });
+
+  function toggleCode(visible) {
+    at("codigo").type = visible ? "text" : "password";
+    at("mostrar-codigo").setAttribute("aria-pressed", String(visible));
+    at("mostrar-codigo").textContent = visible ? "Ocultar código" : "Ver código";
+  }
+
+  at("mostrar-codigo").addEventListener("click", () => toggleCode(at("codigo").type === "password"));
   at("salir").addEventListener("click", async () => {
     if (busy) return;
     setBusy(true);
@@ -131,7 +153,9 @@
   window.addEventListener("aula-alias-actualizado", ({ detail }) => {
     if (session?.rol !== "alumno" || session.id !== detail?.id) return;
     session.alias = detail.alias;
+    syncPresence();
     updateSessionChrome(visibleView);
+    if (next && visibleView === "perfil") location.replace(next);
   });
   window.addEventListener("hashchange", () => route());
   window.addEventListener("DOMContentLoaded", async () => {

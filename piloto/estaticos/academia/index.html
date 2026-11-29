@@ -7,9 +7,12 @@
   <title>Academia de ajedrez · Aula de Jaque</title>
   <link rel="stylesheet" href="../estilos.css">
   <link rel="stylesheet" href="../portada.css">
+  <link rel="stylesheet" href="../apariencia-tablero.css">
   <link rel="stylesheet" href="academia.css">
   <script src="academia-contenido.js" defer></script>
   <script src="academia-ampliacion.js" defer></script>
+  <script src="../apariencia-tablero.js" defer></script>
+  <script src="../presencia.js" defer></script>
   <script src="academia.js" defer></script>
 </head>
 <body>
@@ -28,13 +31,14 @@
       <button class="button secondary" id="academia-recargar" type="button" hidden>Volver a intentar</button>
       <noscript><p>Activa JavaScript en tu navegador para practicar en la Academia.</p></noscript>
     </div>
-    <section id="aprende" class="vista inner-page contenedor" hidden>
+    <section id="aprende" class="vista inner-page contenedor" data-piezas="../assets/piezas/" hidden>
       <div id="academia-portada">
         <a class="back-link" href="../#perfil"><span aria-hidden="true">←</span> Mi perfil</a>
         <div class="academia-cabecera">
           <div>
             <h1 tabindex="-1">Academia de <em>ajedrez</em></h1>
             <p class="page-lead">Del tablero a tu primera partida. Practica cada regla a tu ritmo.</p>
+            <a class="button secondary academia-guia-enlace" href="#aprende?guia">Abrir la guía para jugar</a>
           </div>
           <div class="academia-avance">
             <label for="academia-progreso">Avance de la Academia</label>
@@ -63,7 +67,7 @@
             <span class="module-action">Abrir lección <span aria-hidden="true">→</span></span>
           </a>
           <a class="module-card module-orange academia-tarjeta" href="#aprende?leccion=piezas" data-leccion="piezas">
-            <span class="module-icon chess" aria-hidden="true">♞</span>
+            <span class="module-icon" aria-hidden="true"><img class="academia-icono-pieza aula-pieza-imagen" data-lado="b" data-pieza="n" src="../assets/piezas/bn.png" alt="" width="96" height="96"></span>
             <span class="module-status" data-estado-leccion>Sin empezar</span>
             <span class="module-name">3. Las piezas</span>
             <span class="module-description">Reconoce el peón, la torre, el alfil, el caballo, la dama y el rey.</span>
@@ -84,7 +88,10 @@
       </div>
 
       <div id="academia-leccion" hidden>
-        <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+        <div class="academia-volver">
+          <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+          <a class="button secondary" href="#aprende?guia">Guía para jugar</a>
+        </div>
         <h1 id="academia-titulo" tabindex="-1"></h1>
         <p class="page-lead" id="academia-intro"></p>
         <div class="academia-explicacion" id="academia-explicacion"></div>
@@ -117,6 +124,53 @@
           </section>
         </div>
       </div>
+
+      <article id="academia-guia" class="academia-guia" hidden>
+        <a class="back-link" href="#aprende"><span aria-hidden="true">←</span> Todas las lecciones</a>
+        <h1 tabindex="-1">Guía para jugar al <em>ajedrez</em></h1>
+        <p class="page-lead">Prepara el tablero, aprende los movimientos y juega tu primera partida.</p>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-tablero-titulo">
+          <div>
+            <h2 id="academia-guia-tablero-titulo">1. Coloca las piezas</h2>
+            <ol>
+              <li>Gira el tablero hasta ver una casilla clara en la esquina de abajo a tu derecha.</li>
+              <li>Coloca las torres en las esquinas. A su lado van los caballos y luego los alfiles.</li>
+              <li>En el centro, coloca la dama en una casilla de su color y el rey en la casilla que queda.</li>
+              <li>Pon los ocho peones de cada color en la fila que queda delante de sus otras piezas.</li>
+            </ol>
+          </div>
+          <figure>
+            <div id="academia-guia-tablero"></div>
+            <figcaption>Posición inicial con las blancas abajo.</figcaption>
+          </figure>
+        </section>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-piezas-titulo">
+          <h2 id="academia-guia-piezas-titulo">2. Mueve una pieza por turno</h2>
+          <p>Empiezan las blancas. Si llegas a una casilla ocupada por una pieza rival, la capturas y la retiras. Solo puedes parar en casillas libres o con piezas rivales. El caballo puede saltar por encima de otras piezas.</p>
+          <ul id="academia-guia-piezas" class="academia-guia-piezas"></ul>
+        </section>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-reglas-titulo">
+          <h2 id="academia-guia-reglas-titulo">3. Protege a tu rey</h2>
+          <ul>
+            <li><strong>Jaque.</strong> Tu rey está atacado. En tu turno, ponlo a salvo.</li>
+            <li><strong>Jaque mate.</strong> El rey está en jaque y ninguna jugada lo salva. Gana quien da el mate.</li>
+            <li><strong>Tablas.</strong> La partida termina en empate. Puede suceder, por ejemplo, si al jugador que tiene el turno no le quedan jugadas legales y su rey no está en jaque.</li>
+          </ul>
+          <p>Cuando ya sepas mover las piezas, practica el <a href="#aprende?leccion=movimientos-especiales">enroque, la captura al paso y la coronación</a>.</p>
+        </section>
+
+        <section class="academia-guia-bloque" aria-labelledby="academia-guia-partida-titulo">
+          <h2 id="academia-guia-partida-titulo">4. Juega una partida</h2>
+          <p>Al principio, intenta ocupar el centro con tus peones y sacar los caballos y los alfiles. Antes de mover, comprueba si tu rey está seguro y mira qué amenaza tu rival.</p>
+          <div class="academia-acciones">
+            <a class="button primary" href="#aprende?leccion=primeras-partidas">Practicar mis primeras jugadas</a>
+            <a class="button secondary" href="https://jorgegutierrezflor-afk.github.io/aula-de-jaque/#inteligencia">Jugar contra el ordenador</a>
+          </div>
+        </section>
+      </article>
     </section>
 
   </main>

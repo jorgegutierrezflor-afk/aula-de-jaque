@@ -43,8 +43,9 @@
     peon: {
       id: 'peon', title: 'El peón', summary: 'Avanza de frente y aprende cuándo puedes dar dos pasos.',
       explanation: [
-        'El peón avanza una casilla hacia el lado rival si la casilla está libre. Las blancas van hacia la fila 8 y las negras hacia la fila 1.',
-        'Desde su casilla inicial puede avanzar dos si las dos casillas están libres. Para capturar, el peón va una casilla en diagonal hacia delante.'
+        'Avanza una casilla hacia el lado rival si la tiene libre.',
+        'En su primer movimiento puede avanzar dos casillas si las dos están libres.',
+        'Si hay una pieza rival una casilla en diagonal hacia delante, puede capturarla.'
       ],
       example: square('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', ['e2'],
         'Toca la casilla a la que llega el peón blanco de e2 si avanza un paso.', ['e3'],
@@ -62,8 +63,8 @@
     torre: {
       id: 'torre', title: 'La torre', summary: 'Recorre filas y columnas en línea recta.',
       explanation: [
-        'La torre se mueve a lo largo de una fila o de una columna.',
-        'Puede recorrer varias casillas en un turno mientras tenga el camino libre.'
+        'Elige una dirección recta. Puedes ir hacia delante, hacia atrás o hacia un lado.',
+        'Avanza tantas casillas como quieras mientras tengas el camino libre.'
       ],
       example: square('6k1/8/8/8/3R4/8/8/4K3 w - - 0 1', ['d4'],
         'Toca otra casilla de la fila 4 a la que pueda llegar la torre blanca de d4.', ['a4', 'b4', 'c4', 'e4', 'f4', 'g4', 'h4'],
@@ -80,8 +81,8 @@
     alfil: {
       id: 'alfil', title: 'El alfil', summary: 'Sigue una diagonal y observa el color de sus casillas.',
       explanation: [
-        'El alfil avanza en diagonal tantas casillas como tenga libres en su camino.',
-        'Las casillas de una diagonal son del mismo color. Por eso cada alfil permanece en el color desde el que empezó.'
+        'Elige una diagonal y avanza por ella mientras tengas el camino libre.',
+        'Mira el color de tu casilla. Tu alfil siempre se queda en casillas de ese mismo color.'
       ],
       example: square('6k1/p7/8/8/3B4/8/8/4K3 w - - 0 1', ['d4'],
         'Toca una casilla de la diagonal que sale de d4 hacia arriba y a la derecha.', ['e5', 'f6', 'g7', 'h8'],
@@ -99,8 +100,9 @@
     caballo: {
       id: 'caballo', title: 'El caballo', summary: 'Salta en forma de L, incluso por encima de otras piezas.',
       explanation: [
-        'El caballo salta dos casillas en una dirección y una hacia un lado. Su movimiento dibuja una L.',
-        'Puede saltar por encima de otras piezas. La casilla donde aterriza puede estar libre u ocupada por una pieza rival.'
+        'Imagina dos casillas en línea recta y luego una hacia un lado. Dibujan una L.',
+        'Puedes saltar por encima de otras piezas.',
+        'Aterriza en una casilla libre o captura la pieza rival que esté allí.'
       ],
       example: square('6k1/p7/8/8/3N4/8/8/4K3 w - - 0 1', ['d4'],
         'Toca una casilla a la que pueda saltar el caballo de d4.', ['b3', 'b5', 'c2', 'c6', 'e2', 'e6', 'f3', 'f5'],
@@ -117,8 +119,8 @@
     dama: {
       id: 'dama', title: 'La dama', summary: 'Combina el movimiento de la torre y el del alfil.',
       explanation: [
-        'La dama puede avanzar por una fila, una columna o una diagonal.',
-        'En cada jugada sigue una sola línea y necesita un camino libre.'
+        'Elige una línea recta, como la torre, o una diagonal, como el alfil.',
+        'Sigue esa línea durante toda la jugada. Avanza mientras tengas el camino libre.'
       ],
       example: square('6k1/8/8/8/3Q4/8/8/4K3 w - - 0 1', ['d4'],
         'Toca otra casilla de la misma columna a la que pueda llegar la dama de d4.', ['d1', 'd2', 'd3', 'd5', 'd6', 'd7', 'd8'],
@@ -135,8 +137,9 @@
     rey: {
       id: 'rey', title: 'El rey', summary: 'Da un paso en cualquier dirección y mantente a salvo.',
       explanation: [
-        'El rey se mueve una casilla en cualquier dirección.',
-        'Tiene que terminar en una casilla segura. Por eso los dos reyes nunca pueden quedar en casillas contiguas.'
+        'Da un paso a cualquiera de las casillas que rodean al rey.',
+        'Antes de mover, mira si hay una pieza rival que ataca esa casilla. Elige una que sea segura.',
+        'Deja al menos una casilla entre ambos reyes.'
       ],
       example: square('7k/p7/8/8/4K3/8/8/8 w - - 0 1', ['e4'],
         'Toca una casilla a la que pueda llegar el rey blanco de e4 en un paso.', ['d3', 'e3', 'f3', 'd4', 'f4', 'd5', 'e5', 'f5'],
@@ -274,5 +277,6 @@
     module.exports = lessons;
   } else {
     Object.assign(window.AulaAcademia.lessons, lessons);
+    window.AulaAcademia.tableroInicial = position(initial, []);
   }
 })();

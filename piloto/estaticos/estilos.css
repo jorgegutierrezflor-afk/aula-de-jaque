@@ -326,11 +326,11 @@ a.tile:hover {
   border: 0;
   border-radius: 0;
   color: #342718;
-  background: #faebc9;
+  background: var(--aula-casilla-clara, #faebc9);
   touch-action: manipulation;
   cursor: pointer;
 }
-.square.dark { background: #cb9568; }
+.square.dark { background: var(--aula-casilla-oscura, #cb9568); }
 .square[aria-disabled="true"] { cursor: default; }
 .square:hover:not([aria-disabled="true"])::after, .square:focus-visible::after, .square.origin::after {
   content: "";
@@ -401,4 +401,39 @@ a.tile:hover {
   right: 3px;
   bottom: 2px;
   font-size: clamp(.65rem, 1.8vw, 1rem);
+}
+
+.pieza-tablero {
+  display: block;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.square > .pieza-tablero {
+  position: absolute;
+  inset: 6%;
+}
+.square .marca-destino {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 26%;
+  min-width: 7px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #194d62;
+  box-shadow: 0 0 0 1px #fff8e8;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.square .marca-destino.captura {
+  inset: 5%;
+  width: auto;
+  aspect-ratio: auto;
+  border: 3px solid #194d62;
+  background: transparent;
+  transform: none;
 }

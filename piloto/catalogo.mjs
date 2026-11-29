@@ -1,0 +1,21 @@
+export const catalogue = [
+  { id: "caballo-lila", nombre: "Caballo lila", categoria: "avatar", precio: 15, simbolo: "♞", descripcion: "Un caballo para tu perfil." },
+  { id: "torre-menta", nombre: "Torre menta", categoria: "avatar", precio: 20, simbolo: "♜", descripcion: "Una torre para tu perfil." },
+  { id: "corona", nombre: "Corona dorada", categoria: "accesorio", precio: 25, simbolo: "♛", descripcion: "Una corona decorativa." },
+  { id: "noche", nombre: "Noche estrellada", categoria: "fondo", precio: 30, simbolo: "✦", descripcion: "Un fondo para tu perfil." },
+  { id: "madera", nombre: "Tablero de madera", categoria: "tablero", precio: 40, simbolo: "▦", descripcion: "Un diseño para tu inventario." },
+
+  { id: "buho-cobalto", nombre: "Búho Cobalto", categoria: "avatar", precio: 18, simbolo: "♟", descripcion: "Un búho azul con ojos curiosos y mejillas sonrosadas." },
+  { id: "zorro-miel", nombre: "Zorro Miel", categoria: "avatar", precio: 18, simbolo: "♞", descripcion: "Un zorro terracota con un hocico color vainilla." },
+  { id: "gato-nube", nombre: "Gato Nube", categoria: "avatar", precio: 18, simbolo: "♙", descripcion: "Un gato violeta con orejas suaves y bigotes pequeños." },
+  { id: "boina-cielo", nombre: "Boina Cielo", categoria: "sombrero", precio: 12, simbolo: "●", descripcion: "Una boina azul con un borde brillante." },
+  { id: "gorro-estrella", nombre: "Gorro Estrella", categoria: "sombrero", precio: 16, simbolo: "★", descripcion: "Un gorro malva con una estrella cosida." },
+  { id: "gafas-redondas", nombre: "Gafas redondas", categoria: "gafas", precio: 10, simbolo: "◉", descripcion: "Montura redonda en tonos miel." },
+  { id: "gafas-turquesa", nombre: "Gafas turquesa", categoria: "gafas", precio: 12, simbolo: "◈", descripcion: "Montura turquesa de esquinas redondeadas." },
+  { id: "bufanda-naranja", nombre: "Bufanda naranja", categoria: "ropa", precio: 10, simbolo: "◒", descripcion: "Una bufanda cálida con dos flecos." },
+  { id: "chaleco-noche", nombre: "Chaleco Noche", categoria: "ropa", precio: 15, simbolo: "✦", descripcion: "Un chaleco violeta con tres botones dorados." },
+  { id: "bosque", nombre: "Tablero Bosque", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas verdes claras y oscuras. Lo verás en tus tableros del club." },
+  { id: "oceano", nombre: "Tablero Océano", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas azul hielo y azul profundo. Lo verás en tus tableros del club." },
+  { id: "contraste", nombre: "Tablero Alto contraste", categoria: "tablero", precio: 22, simbolo: "▦", descripcion: "Casillas blanco marfil y gris oscuro. Lo verás en tus tableros del club." },
+  { id: "piezas-amatista", nombre: "Piezas Amatista", categoria: "piezas", precio: 24, simbolo: "♘ ♟", descripcion: "Figuras en dorado claro y violeta oscuro para distinguir los dos bandos." },
+];

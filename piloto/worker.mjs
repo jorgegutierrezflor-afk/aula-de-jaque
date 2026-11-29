@@ -1,13 +1,10 @@
 import { avanceAcademia, corregirActividad } from "./academia-servidor.mjs";
+import { catalogue } from "./catalogo.mjs";
+import { handlePartidas, mantenimientoPartidas } from "./partidas.mjs";
+import { handleClase, puntosDeClase } from "./clase.mjs";
+import { handleProblemas } from "./problemas.mjs";
 
 const rules = ["leccion", "minijuego", "partida", "victoria", "reto", "etapa"];
-const catalogue = [
-  { id: "caballo-lila", nombre: "Caballo lila", categoria: "avatar", precio: 15, simbolo: "♞", descripcion: "Un caballo para tu perfil." },
-  { id: "torre-menta", nombre: "Torre menta", categoria: "avatar", precio: 20, simbolo: "♜", descripcion: "Una torre para tu perfil." },
-  { id: "corona", nombre: "Corona dorada", categoria: "accesorio", precio: 25, simbolo: "♛", descripcion: "Una corona decorativa." },
-  { id: "noche", nombre: "Noche estrellada", categoria: "fondo", precio: 30, simbolo: "✦", descripcion: "Un fondo para tu perfil." },
-  { id: "madera", nombre: "Tablero de madera", categoria: "tablero", precio: 40, simbolo: "▦", descripcion: "Un diseño para tu inventario." },
-];
 const activities = [
   ["tablero", "El tablero", "leccion"], ["coordenadas", "Las coordenadas", "leccion"],
   ["piezas", "Las piezas", "leccion"], ["caballo", "El salto del caballo", "minijuego"],
@@ -20,8 +17,9 @@ const cookie = "__Host-aula_jaque_piloto";
 const pilotGroup = { id: "grupo-piloto", nombre: "Grupo piloto" };
 const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const validText = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} -]{1,29}$/u;
-const codeAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const reusableFormat = /^[0-9A-HJKMNP-TV-Z]{16}$/;
+const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const shortCodeFormat = /^[A-HJ-NP-Z2-9]{8}$/;
+const longCodeFormat = /^[0-9A-HJKMNP-TV-Z]{16}$/;
 const invalidCode = "Revisa el código o pide ayuda a tu profe.";
 const pupilFields = "id,numero,alias_publico AS alias,grupo_id AS grupoId,curso,activo,monedas";
 const courseFormat = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .–-]{0,39}$/u;
@@ -53,11 +51,12 @@ async function hash(value) {
 }
 
 const reusableHash = (compact) => hash("aula-jaque-piloto:codigo-v2:" + compact);
+const shortCodeHash = (compact) => hash("aula-jaque-piloto:codigo-v3:" + compact);
 
 async function newAccess() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
   const compact = Array.from(bytes, (byte) => codeAlphabet[byte & 31]).join("");
-  return { codigo: compact.match(/.{4}/g).join("-"), huella: await reusableHash(compact) };
+  return { codigo: compact, huella: await shortCodeHash(compact) };
 }
 
 async function privateHash(secret, value) {
@@ -127,7 +126,8 @@ async function signIn(env, body, previousToken) {
   const [suppliedHash, expectedHash] = await Promise.all([hash(code), hash(env.AULA_STAFF_SECRET)]);
   const staff = equals(suppliedHash, expectedHash);
   const compact = code.replace(/[\s-]/g, "").toUpperCase();
-  const reusable = reusableFormat.test(compact);
+  const isShort = shortCodeFormat.test(compact);
+  const reusable = isShort || longCodeFormat.test(compact);
   if (!staff && !reusable && !/^[a-f0-9]{24}$/i.test(code)) reject(401, invalidCode);
   const token = random(24);
   const tokenHash = await sessionHash(env, token);
@@ -136,7 +136,7 @@ async function signIn(env, body, previousToken) {
   if (staff) {
     changes = [prepare(db, "INSERT INTO sesiones VALUES (?, 'docente', NULL, ?)", tokenHash, now + sessionDuration)];
   } else {
-    const codeHash = await (reusable ? reusableHash(compact) : hash(code.toLowerCase()));
+    const codeHash = await (isShort ? shortCodeHash(compact) : reusable ? reusableHash(compact) : hash(code.toLowerCase()));
     changes = [
       prepare(db, `INSERT INTO sesiones (huella,rol,alumno_id,expira)
         SELECT ?, 'alumno', a.id, ? FROM codigos c JOIN alumnos a ON a.id=c.alumno_id
@@ -253,18 +253,19 @@ async function updateRules(db, data) {
 }
 
 async function profileData(db, actor) {
-  const [pupil, activityRows, inventory, equipped] = await Promise.all([
+  const [pupil, activityRows, inventory, equipped, classroomScore] = await Promise.all([
     first(db, "SELECT monedas,experiencia,puntos FROM alumnos WHERE id=? AND activo=1", actor.id),
     rows(db, "SELECT actividad_id AS id FROM recompensas WHERE alumno_id=?", actor.id),
     rows(db, "SELECT articulo_id AS id FROM inventario WHERE alumno_id=?", actor.id),
     rows(db, "SELECT categoria, articulo_id AS id FROM equipados WHERE alumno_id=?", actor.id),
+    actor.alias ? puntosDeClase(db, actor) : null,
   ]);
   if (!pupil) reject(401, "Inicia sesión con un código individual.");
   const earned = new Set(activityRows.map((row) => row.id));
   const insignias = [];
   if (earned.size) insignias.push("Primera actividad");
   if (earned.has("primeros-pasos") || ["tablero", "coordenadas", "piezas"].every((id) => earned.has(id))) insignias.push("Primeros pasos");
-  return { perfil: { ...actor, ...pupil, completadas: earned.size, insignias },
+  return { perfil: { ...actor, ...pupil, puntos: classroomScore ?? pupil.puntos, completadas: earned.size, insignias },
     inventario: inventory.map((item) => item.id), equipados: Object.fromEntries(equipped.map((item) => [item.categoria, item.id])) };
 }
 
@@ -361,6 +362,16 @@ async function serve(request, env, url) {
   }
 
   if (actor.rol !== "alumno") reject(403, "Entra con un perfil de alumno para usar esta opción.");
+  const context = { json, reject, bodyOf };
+  if (path === "/api/clase" || path.startsWith("/api/clase/") || path === "/api/torneos" || path.startsWith("/api/torneos/")) {
+    return await handleClase(request, db, actor, context) ?? notFound();
+  }
+  if (path === "/api/partidas" || path.startsWith("/api/partidas/")) {
+    return await handlePartidas(request, db, actor, context) ?? notFound();
+  }
+  if (path === "/api/problemas" || path.startsWith("/api/problemas/")) {
+    return await handleProblemas(request, db, actor, context) ?? notFound();
+  }
   if (path === "/api/academia" || path === "/api/academia/respuestas") {
     if (!actor.alias) reject(409, "Elige un alias en Mi perfil para abrir tu Academia.");
     if (path === "/api/academia" && method === "GET") return json(await avanceAcademia(db, actor.id));
@@ -386,5 +397,8 @@ export default {
       if (error instanceof PublicError) return json({ error: error.message }, error.status);
       return json({ error: "No se pudo completar la operación. Vuelve a intentarlo." }, 500);
     }
+  },
+  async scheduled(_event, env, ctx) {
+    if (env.DB && env.AULA_ACTIVAR === "1") ctx.waitUntil(mantenimientoPartidas(env.DB));
   },
 };

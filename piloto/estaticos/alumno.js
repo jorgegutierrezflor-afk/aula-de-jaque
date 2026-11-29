@@ -4,8 +4,12 @@
   const byId = (id) => document.getElementById("f3-" + id);
   const names = {
     avatar: "Avatares", accesorio: "Accesorios", sombrero: "Sombreros",
+    gafas: "Gafas", ropa: "Ropa",
     fondo: "Fondos", marco: "Marcos", tablero: "Tableros", piezas: "Piezas", efecto: "Efectos",
   };
+  const avatarArt = new Set(["alba", "caballo-lila", "torre-menta", "buho-cobalto", "zorro-miel", "gato-nube"]);
+  const wearableArt = new Set(["corona", "boina-cielo", "gorro-estrella", "gafas-redondas", "gafas-turquesa", "bufanda-naranja", "chaleco-noche"]);
+  const assetPath = new URL("assets/avatares/", document.currentScript?.src || document.baseURI);
   const routes = ["perfil", "tienda"];
   const number = new Intl.NumberFormat("es-ES");
   const aliasPattern = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} -]{1,29}$/u;
@@ -46,11 +50,67 @@
     return row;
   }
 
+  function raster(id, cssClass = "", size = 336) {
+    const image = node("img", cssClass);
+    image.src = new URL(id + ".webp", assetPath);
+    image.alt = "";
+    image.width = image.height = size;
+    image.decoding = "async";
+    return image;
+  }
+
+  function avatarComposition(equipment) {
+    const art = node("span", "f3-avatar-composicion");
+    const base = avatarArt.has(equipment.avatar) ? equipment.avatar : "alba";
+    art.append(raster(base, "f3-capa-avatar"));
+    for (const kind of ["ropa", "gafas", "sombrero", "accesorio"]) {
+      if (wearableArt.has(equipment[kind])) art.append(raster(equipment[kind], "f3-capa-avatar"));
+    }
+    return art;
+  }
+
+  function boardMiniature(article) {
+    const board = node("span", "f3-tablero-miniatura");
+    // Preview equipment only on this miniature.
+    window.AulaApariencia?.aplicar({ tablero: article.id }, board);
+    for (let row = 0; row < 4; row += 1) {
+      for (let column = 0; column < 4; column += 1) {
+        const dark = (row + column) % 2 !== 0;
+        board.append(node("span", dark ? "f3-casilla-miniatura oscura" : "f3-casilla-miniatura"));
+      }
+    }
+    return board;
+  }
+
+  function pieceMiniature() {
+    const set = node("span", "f3-piezas-miniatura");
+    set.append(raster("amatista-wq", "", 128), raster("amatista-bn", "", 128));
+    return set;
+  }
+
   function thumbnail(article, detailed = false) {
-    const icon = node("span", "f3-miniatura chess", article.simbolo || "✦");
+    const icon = node("span", "f3-miniatura chess");
     icon.dataset.tipo = article.categoria;
     icon.setAttribute("aria-hidden", "true");
-    if (detailed && article.categoria === "piezas") icon.textContent = "♘ ♟";
+    const inferred = avatarArt.has(article.id) || wearableArt.has(article.id);
+    if (detailed && (inferred || article.categoria === "fondo" || article.categoria === "marco")) {
+      const combination = { ...model.equipados, [article.categoria]: article.id };
+      icon.classList.add("f3-miniatura-personaje");
+      icon.classList.toggle("f3-avatar-fondo", Boolean(combination.fondo));
+      icon.classList.toggle("f3-avatar-marco", Boolean(combination.marco));
+      icon.append(avatarComposition(combination));
+    } else if (inferred) {
+      icon.classList.add("f3-miniatura-arte");
+      icon.append(raster(article.id));
+    } else if (article.categoria === "tablero") {
+      icon.classList.add("f3-miniatura-arte");
+      icon.append(boardMiniature(article));
+    } else if (article.id === "piezas-amatista") {
+      icon.classList.add("f3-miniatura-arte");
+      icon.append(pieceMiniature());
+    } else {
+      icon.textContent = article.simbolo || "✦";
+    }
     return icon;
   }
 
@@ -60,11 +120,7 @@
   function decorateAvatar() {
     const avatar = byId("avatar");
     const appearance = model.equipados;
-    const articleById = (id) => model.articulos.find((article) => article.id === id);
-    const base = articleById(appearance.avatar);
-    const ornament = articleById(appearance.sombrero || appearance.accesorio);
-    avatar.replaceChildren(node("span", "", base?.simbolo || "♙"));
-    if (ornament) avatar.append(node("span", "f3-avatar-adorno", ornament.simbolo));
+    avatar.replaceChildren(avatarComposition(appearance));
     avatar.classList.toggle("f3-avatar-fondo", Boolean(appearance.fondo));
     avatar.classList.toggle("f3-avatar-marco", Boolean(appearance.marco));
   }
@@ -155,6 +211,11 @@
       box.append(buy);
       if (shortfall > 0) content.append(node("p", "", "Te faltan " + format(shortfall) + " Monedas de Jaque."));
     }
+    box.append(button("Volver a los artículos", "secondary", () => {
+      const card = [...byId("tienda-catalogo").querySelectorAll("[data-f3-ver]")]
+        .find((entry) => entry.dataset.f3Ver === article.id);
+      (card || byId("categoria")).focus();
+    }));
     if (moveFocus) title.focus();
   }
 
@@ -195,6 +256,7 @@
     const [profile, catalog] = await Promise.all([call("GET", "/api/perfil"), call("GET", "/api/tienda")]);
     if (revision !== version) return false;
     model = { ...profile, articulos: catalog.articulos };
+    window.AulaApariencia?.aplicar(model.equipados);
     if (page === "tienda" && !profile.perfil.alias) {
       byId("tienda-contenido").hidden = true;
       location.hash = "#perfil";
@@ -275,6 +337,9 @@
     version += 1;
     page = null;
     model = null;
+    window.AulaApariencia?.limpiar();
+    const avatar = byId("avatar");
+    avatar.classList.remove("f3-avatar-fondo", "f3-avatar-marco");
     selectedItem = null;
     editingAlias = false;
     byId("alias-form").hidden = true;

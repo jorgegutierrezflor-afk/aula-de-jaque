@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mi clase · Aula de Jaque</title>
+  <link rel="stylesheet" href="../estilos.css">
+  <link rel="stylesheet" href="../portada.css">
+  <link rel="stylesheet" href="../apariencia-tablero.css">
+  <link rel="stylesheet" href="clase.css">
+  <script src="motor-ajedrez.js" defer></script>
+  <script src="../apariencia-tablero.js" defer></script>
+  <script src="../presencia.js" defer></script>
+  <script src="clase.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="contenedor header-inner clase-cabecera">
+      <a class="brand" href="../#perfil">
+        <span class="brand-icon chess" aria-hidden="true">♞</span>
+        <span><strong>Aula de Jaque</strong><small>CEIP Vicente Tofiño</small></span>
+      </a>
+      <div class="clase-cabecera-enlaces">
+        <a href="../problemas/">Problemas</a>
+        <a href="../#perfil">Mi perfil</a>
+      </div>
+    </div>
+  </header>
+  <main class="contenedor clase-pagina" id="contenido" tabindex="-1">
+    <p id="clase-estado" class="feedback clase-estado" role="status" aria-atomic="true">Abriendo tu clase…</p>
+    <a class="button secondary" href="" id="clase-recargar" hidden>Volver a intentar</a>
+
+    <div id="clase-sala" hidden>
+      <div class="clase-hero">
+        <div>
+          <p id="clase-grupo" class="clase-grupo"></p>
+          <h1>Mi <em>clase</em></h1>
+          <p>Reta a un compañero, organiza un torneo o consulta la clasificación.</p>
+        </div>
+        <div class="clase-en-linea"><span aria-hidden="true"></span><strong id="clase-en-linea">0</strong> compañeros en línea</div>
+      </div>
+      <nav class="clase-pestanas" aria-label="Sala de clase">
+        <a href="#retos">Retos</a>
+        <a href="#torneos">Torneos</a>
+        <a href="#clasificacion">Clasificación</a>
+      </nav>
+
+      <section class="clase-columnas" id="clase-retos" aria-label="Retos" hidden>
+        <article class="clase-panel">
+          <h2>Reta a un compañero</h2>
+          <p>Elige una duración y pulsa <strong>Retar</strong> junto a su alias.</p>
+          <label class="clase-campo">Tiempo para cada jugador
+            <select id="clase-reto-tiempo">
+              <option value="5">5 minutos</option>
+              <option value="10" selected>10 minutos</option>
+              <option value="30">30 minutos</option>
+            </select>
+          </label>
+          <ul class="clase-lista" id="clase-companeros"></ul>
+        </article>
+        <article class="clase-panel">
+          <h2>Mis retos y partidas</h2>
+          <ul class="clase-lista" id="clase-retos-lista"></ul>
+        </article>
+      </section>
+
+      <section class="clase-columnas" id="clase-torneos" aria-label="Torneos" hidden>
+        <article class="clase-panel">
+          <h2>Crea tu torneo</h2>
+          <p>Invita a tu clase. Cuando haya al menos dos jugadores, inicia el torneo para ver los emparejamientos.</p>
+          <form id="clase-crear-torneo" class="clase-formulario">
+            <label class="clase-campo">Nombre del torneo
+              <input id="clase-torneo-nombre" type="text" required maxlength="50" placeholder="Copa del Caballo">
+            </label>
+            <label class="clase-campo">Tiempo para cada jugador
+              <select id="clase-torneo-tiempo">
+                <option value="5">5 minutos</option>
+                <option value="10" selected>10 minutos</option>
+                <option value="30">30 minutos</option>
+              </select>
+            </label>
+            <button class="button primary" type="submit">Crear torneo</button>
+          </form>
+        </article>
+        <article class="clase-panel">
+          <h2>Torneos de mi clase</h2>
+          <div id="clase-torneos-lista" class="clase-torneos-lista"></div>
+        </article>
+      </section>
+
+      <section class="clase-panel" id="clase-clasificacion" aria-labelledby="clase-ranking-titulo" hidden>
+        <h2 id="clase-ranking-titulo">Clasificación de mi clase</h2>
+        <p id="clase-ranking-reglas">Suma 1 punto por partida terminada, 2 más si ganas o 1 más si empatas. Cada problema resuelto y cada nivel que subas añaden 2 puntos.</p>
+        <div class="clase-tabla-envoltorio" id="clase-ranking-tabla"></div>
+      </section>
+    </div>
+
+    <section id="clase-partida" hidden aria-labelledby="clase-partida-titulo">
+      <a class="back-link" href="#retos">← Volver a mi clase</a>
+      <h1 id="clase-partida-titulo" tabindex="-1">Partida <em>amistosa</em></h1>
+      <p class="clase-subtitulo" id="clase-partida-tiempo"></p>
+      <p id="clase-turno" class="clase-turno" role="status" aria-atomic="true"></p>
+      <div id="clase-partida-acciones" class="clase-acciones"></div>
+      <div class="clase-partida-layout" id="clase-partida-juego" hidden>
+        <div class="clase-tablero-columna">
+          <div class="clase-jugador" id="clase-jugador-rival">
+            <div><strong id="clase-rival"></strong><span id="clase-color-rival"></span></div>
+            <time id="clase-reloj-rival" role="timer" aria-label="Tiempo de tu compañero"></time>
+          </div>
+          <p class="sr-only" id="clase-tablero-ayuda">Selecciona una pieza y después una de las casillas marcadas.</p>
+          <div id="clase-tablero" class="clase-tablero" role="group" aria-label="Tablero de la partida" aria-describedby="clase-tablero-ayuda"></div>
+          <div class="clase-jugador" id="clase-jugador-yo">
+            <div><strong id="clase-yo"></strong><span id="clase-color-yo"></span></div>
+            <time id="clase-reloj-yo" role="timer" aria-label="Tu tiempo"></time>
+          </div>
+        </div>
+        <aside class="clase-panel clase-chat" id="clase-chat" aria-labelledby="clase-chat-titulo">
+          <h2 id="clase-chat-titulo">Chat de la partida</h2>
+          <ol id="clase-mensajes" class="clase-mensajes" role="log" aria-relevant="additions text"></ol>
+          <p class="clase-chat-ayuda">Envía una frase o un emoji a tu compañero.</p>
+          <div id="clase-chat-opciones" class="clase-chat-opciones"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="clase-dialogo" id="clase-promocion" aria-labelledby="clase-promocion-titulo">
+    <h2 id="clase-promocion-titulo">Elige en qué se convierte tu peón</h2>
+    <div id="clase-promocion-piezas" class="clase-acciones"></div>
+    <button class="button secondary" id="clase-promocion-cancelar" type="button">Cancelar</button>
+  </dialog>
+</body>
+</html>
