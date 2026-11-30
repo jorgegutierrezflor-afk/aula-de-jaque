@@ -5,7 +5,10 @@
   const views = [...document.querySelectorAll(".vista")];
   const links = [...at("nav").querySelectorAll("[data-fase3-rol]")];
   const roles = { "gestion-docente": "docente", perfil: "alumno", tienda: "alumno" };
-  const destinations = { clase: "clase/", aleatorias: "clase/#aleatorias", torneos: "clase/#torneos", problemas: "problemas/" };
+  const destinations = {
+    clase: "clase/", aleatorias: "clase/#aleatorias", torneos: "clase/#torneos", problemas: "problemas/",
+    cpu: "cpu/", otrasClases: "otras-clases/",
+  };
   const requestedDestination = new URLSearchParams(location.search).get("ir");
   const next = Object.hasOwn(destinations, requestedDestination) ? destinations[requestedDestination] : "";
   let session = null;
@@ -79,7 +82,7 @@
     const role = roles[requested];
     const target = role && role === session?.rol ? requested : "inicio";
     syncPresence();
-    if (next && target === "perfil" && session.alias) {
+    if (next && ((target === "perfil" && session.alias) || (requestedDestination === "otrasClases" && session?.rol === "docente"))) {
       location.replace(next);
       return;
     }

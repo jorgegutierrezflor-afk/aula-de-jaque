@@ -415,7 +415,7 @@ a.tile:hover {
   position: absolute;
   inset: 6%;
 }
-:is(.square, .clase-casilla)[data-destino="movimiento"]:not(.correct):not(.incorrect) {
+:is(.square, .clase-casilla):is([data-destino="movimiento"], [data-destino="captura"]):not(.correct):not(.incorrect) {
   background: #dcf5c8;
   box-shadow: inset 0 0 0 2px #4a7853;
 }

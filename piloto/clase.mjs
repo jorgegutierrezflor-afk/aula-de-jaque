@@ -33,36 +33,40 @@ function classmates(db, pupil) {
     ORDER BY a.alias_publico COLLATE NOCASE,a.numero,a.id`, pupil.curso, pupil.id, Date.now() - PRESENCE_MS);
 }
 
-function ranking(db, course, studentId = null) {
+export async function ranking(db, course = null, studentId = null) {
+  const scope = (column) => course === null ? "" : "AND " + column + "=?";
+  const args = course === null ? [] : [course];
+  const cpu = await first(db, "SELECT 1 AS disponible FROM sqlite_master WHERE type='table' AND name='cpu_progreso'");
   return rows(db, `WITH resultados AS (
       SELECT blancas_id AS alumno_id, CASE resultado WHEN 'w' THEN 3 WHEN 'tablas' THEN 2 ELSE 1 END AS puntos,
         CASE resultado WHEN 'w' THEN 1 ELSE 0 END AS victoria
-      FROM partidas WHERE curso=? AND estado='terminada' AND resultado IS NOT NULL AND (? IS NULL OR blancas_id=?)
+      FROM partidas WHERE estado='terminada' AND resultado IS NOT NULL ${scope("curso")} AND (? IS NULL OR blancas_id=?)
       UNION ALL
       SELECT negras_id, CASE resultado WHEN 'b' THEN 3 WHEN 'tablas' THEN 2 ELSE 1 END,
         CASE resultado WHEN 'b' THEN 1 ELSE 0 END
-      FROM partidas WHERE curso=? AND estado='terminada' AND resultado IS NOT NULL AND (? IS NULL OR negras_id=?)
+      FROM partidas WHERE estado='terminada' AND resultado IS NOT NULL ${scope("curso")} AND (? IS NULL OR negras_id=?)
     ), partidas_por_alumno AS (
       SELECT alumno_id,COUNT(*) AS partidas,SUM(puntos) AS puntuacion,SUM(victoria) AS victorias
       FROM resultados GROUP BY alumno_id
     ), problemas_por_alumno AS (
       SELECT p.alumno_id,COUNT(*) AS puzzles
-      FROM puzzles_resueltos p JOIN alumnos a ON a.id=p.alumno_id WHERE a.curso=? AND (? IS NULL OR a.id=?) GROUP BY p.alumno_id
+      FROM puzzles_resueltos p JOIN alumnos a ON a.id=p.alumno_id WHERE (? IS NULL OR a.id=?) ${scope("a.curso")} GROUP BY p.alumno_id
     )
-    SELECT a.alias_publico AS alias, a.puntos+COALESCE(r.puntuacion,0)+2*COALESCE(p.puzzles,0)+2*CAST(a.experiencia/50 AS INTEGER) AS puntos,
+    SELECT a.curso,a.alias_publico AS alias, a.puntos+COALESCE(r.puntuacion,0)+2*COALESCE(p.puzzles,0)+2*CAST(a.experiencia/50 AS INTEGER) AS puntos,
       COALESCE(r.partidas,0) AS partidas,COALESCE(r.victorias,0) AS victorias,COALESCE(p.puzzles,0) AS puzzles,
-      1+CAST(a.experiencia/50 AS INTEGER) AS nivel
+      1+CAST(a.experiencia/50 AS INTEGER) AS nivel,${cpu ? "COALESCE(c.nivel,1)" : "1"} AS nivelCpu
     FROM alumnos a LEFT JOIN partidas_por_alumno r ON r.alumno_id=a.id
       LEFT JOIN problemas_por_alumno p ON p.alumno_id=a.id
-    WHERE a.curso=? AND a.activo=1 AND a.alias_publico IS NOT NULL AND (? IS NULL OR a.id=?)
+      ${cpu ? "LEFT JOIN cpu_progreso c ON c.alumno_id=a.id" : ""}
+    WHERE a.activo=1 AND a.alias_publico IS NOT NULL ${scope("a.curso")} AND (? IS NULL OR a.id=?)
     ORDER BY puntos DESC,victorias DESC,puzzles DESC,a.alias_publico COLLATE NOCASE,a.numero,a.id`,
-  course, studentId, studentId, course, studentId, studentId, course, studentId, studentId, course, studentId, studentId);
+  ...args, studentId, studentId, ...args, studentId, studentId, studentId, studentId, ...args, ...args, studentId, studentId);
 }
 
-export async function puntosDeClase(db, actor) {
+export async function resumenDeClase(db, actor) {
   const installed = await first(db, "SELECT COUNT(*) AS total FROM sqlite_master WHERE type='table' AND name IN ('partidas','puzzles_resueltos')");
   if (installed.total !== 2) return null;
-  return (await ranking(db, actor.grupo, actor.id))[0]?.puntos ?? null;
+  return (await ranking(db, actor.grupo, actor.id))[0] || null;
 }
 
 function publicMatch(match) {

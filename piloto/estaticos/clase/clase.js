@@ -166,8 +166,8 @@
 
   function renderRanking(list) {
     stable(by("ranking-tabla"), list, () => list.length ? [table(
-      ["Puesto", "Alias", "Puntos", "Partidas", "Victorias", "Problemas", "Nivel"],
-      list.map((player, index) => [index + 1, player.alias, player.puntos, player.partidas, player.victorias, player.puzzles, player.nivel]),
+      ["Puesto", "Alias", "Puntos", "Partidas", "Victorias", "Problemas", "Nivel", "Nivel CPU"],
+      list.map((player, index) => [index + 1, player.alias, player.puntos, player.partidas, player.victorias, player.puzzles, player.nivel, player.nivelCpu ?? 1]),
       "Clasificación de la clase",
     )] : [node("p", "La clasificación se irá completando a medida que juguéis.")]);
   }

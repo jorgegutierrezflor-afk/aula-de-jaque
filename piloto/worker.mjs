@@ -1,9 +1,11 @@
 import { avanceAcademia, corregirActividad } from "./academia-servidor.mjs";
 import { catalogue } from "./catalogo.mjs";
 import { handlePartidas, mantenimientoPartidas } from "./partidas.mjs";
-import { handleClase, puntosDeClase } from "./clase.mjs";
+import { handleClase, resumenDeClase } from "./clase.mjs";
 import { handleProblemas } from "./problemas.mjs";
 import { handleAleatoria } from "./aleatoria.mjs";
+import { handleColegio } from "./colegio.mjs";
+import { handleCpu } from "./cpu.mjs";
 
 const rules = ["leccion", "minijuego", "partida", "victoria", "reto", "etapa"];
 const activities = [
@@ -84,11 +86,11 @@ function readCookie(request) {
   return /^[a-f0-9]{48}$/.test(token || "") ? token : null;
 }
 
-async function bodyOf(request) {
+async function bodyOf(request, byteLimit = 2048) {
   if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     reject(415, "Envía los datos desde la aplicación.");
   }
-  const bytes = new Uint8Array(2048);
+  const bytes = new Uint8Array(byteLimit);
   if (Number(request.headers.get("Content-Length")) > bytes.length) reject(413, "La solicitud es demasiado larga.");
   if (!request.body) reject(400, "Revisa los datos enviados e inténtalo de nuevo.");
   const reader = request.body.getReader();
@@ -259,14 +261,15 @@ async function profileData(db, actor) {
     rows(db, "SELECT actividad_id AS id FROM recompensas WHERE alumno_id=?", actor.id),
     rows(db, "SELECT articulo_id AS id FROM inventario WHERE alumno_id=?", actor.id),
     rows(db, "SELECT categoria, articulo_id AS id FROM equipados WHERE alumno_id=?", actor.id),
-    actor.alias ? puntosDeClase(db, actor) : null,
+    actor.alias ? resumenDeClase(db, actor) : null,
   ]);
   if (!pupil) reject(401, "Inicia sesión con un código individual.");
   const earned = new Set(activityRows.map((row) => row.id));
   const insignias = [];
   if (earned.size) insignias.push("Primera actividad");
   if (earned.has("primeros-pasos") || ["tablero", "coordenadas", "piezas"].every((id) => earned.has(id))) insignias.push("Primeros pasos");
-  return { perfil: { ...actor, ...pupil, puntos: classroomScore ?? pupil.puntos, completadas: earned.size, insignias },
+  return { perfil: { ...actor, ...pupil, puntos: classroomScore?.puntos ?? pupil.puntos,
+    nivelCpu: classroomScore?.nivelCpu ?? 1, completadas: earned.size, insignias },
     inventario: inventory.map((item) => item.id), equipados: Object.fromEntries(equipped.map((item) => [item.categoria, item.id])) };
 }
 
@@ -347,6 +350,10 @@ async function serve(request, env, url) {
   const actor = await sessionOf(env, token);
   if (path === "/api/sesion" && method === "GET") return json({ perfil: actor });
   if (!actor) reject(401, "Inicia sesión con un código individual.");
+  const context = { json, reject, bodyOf };
+  if (path === "/api/colegio") {
+    return await handleColegio(request, db, actor, context) ?? notFound();
+  }
 
   if (path === "/api/docente" || path.startsWith("/api/docente/")) {
     if (actor.rol !== "docente") reject(403, "Esta opción requiere acceso docente.");
@@ -363,7 +370,11 @@ async function serve(request, env, url) {
   }
 
   if (actor.rol !== "alumno") reject(403, "Entra con un perfil de alumno para usar esta opción.");
-  const context = { json, reject, bodyOf };
+  if (path === "/api/cpu" || path.startsWith("/api/cpu/")) {
+    const cpu = await first(db, "SELECT 1 AS disponible FROM sqlite_master WHERE type='table' AND name='cpu_progreso'");
+    if (!cpu) reject(503, "La práctica contra la CPU se está preparando.");
+    return await handleCpu(request, db, actor, { ...context, bodyOf: (incoming) => bodyOf(incoming, 8192) }) ?? notFound();
+  }
   if (path === "/api/clase" || path.startsWith("/api/clase/") || path === "/api/torneos" || path.startsWith("/api/torneos/")) {
     return await handleClase(request, db, actor, context) ?? notFound();
   }

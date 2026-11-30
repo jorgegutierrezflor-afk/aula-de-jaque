@@ -238,9 +238,8 @@
     if (!match) return;
     const turn = match.turn();
     const canMove = !finished && turn === human;
-    const highlight = learning && byId("legales").checked;
     const showTargets = learning && byId("amenazas").checked;
-    const targets = new Map(highlight && canMove && !promotion ? legal.map(({ to, captured }) => [to, Boolean(captured)]) : []);
+    const targets = new Map(canMove && !promotion ? legal.map(({ to, captured }) => [to, Boolean(captured)]) : []);
     const previous = history[history.length - 1]?.move;
     const inCheck = match.isCheck();
     for (const [square, element] of cells) {
@@ -385,11 +384,8 @@
     selected = square;
     legal = match.moves({ square, verbose: true });
     const piece = match.get(square);
-    const destination = learning && byId("legales").checked
-      ? "Elige una casilla verde o una captura marcada con un aro."
-      : "Elige su destino.";
     message("Has seleccionado tu " + pieceNames[piece.type] + " de " + square + ". " +
-      (legal.length ? destination : "No puede moverse en este turno."), legal.length ? "" : "retry");
+      (legal.length ? "Elige una casilla verde. El aro marca una captura." : "No puede moverse en este turno."), legal.length ? "" : "retry");
     paint();
   }
 
@@ -603,7 +599,7 @@
     }
   });
   byId("cancelar").addEventListener("click", cancelPromotion);
-  for (const id of ["legales", "amenazas"]) byId(id).addEventListener("change", paint);
+  byId("amenazas").addEventListener("change", paint);
   byId("pista").addEventListener("click", askHint);
   byId("deshacer").addEventListener("click", undo);
   byId("rendir").addEventListener("click", () => {

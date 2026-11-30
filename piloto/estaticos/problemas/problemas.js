@@ -6,6 +6,7 @@
   const list = byId("lista");
   const feedback = byId("mensaje");
   const promotion = byId("coronar");
+  const Chess = window.AulaMotor?.Chess;
   const names = { p: "peón", n: "caballo", b: "alfil", r: "torre", q: "dama", k: "rey" };
   const directions = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
   const buttons = new Map();
@@ -82,15 +83,22 @@
 
   function paint() {
     const { pieces } = parse(state.fen);
+    const boardLocked = Boolean(state.solved || state.busy || state.promote);
+    const moves = Chess && state.selected && !boardLocked
+      ? new Chess(state.fen).moves({ square: state.selected, verbose: true }) : [];
+    state.legalDestinations = new Set(moves.map((move) => move.to));
     for (const [square, button] of buttons) {
       const piece = pieces.get(square);
       const selected = square === state.selected;
       const correct = square === state.target;
+      const legal = state.legalDestinations.has(square);
       const description = [square];
       button.classList.toggle("origin", selected);
       button.classList.toggle("correct", correct);
+      if (legal) button.dataset.destino = "movimiento";
+      else delete button.dataset.destino;
       button.tabIndex = square === state.focus ? 0 : -1;
-      button.setAttribute("aria-disabled", String(Boolean(state.solved || state.busy || state.promote)));
+      button.setAttribute("aria-disabled", String(boardLocked));
       button.replaceChildren();
       if (piece) {
         const image = document.createElement("img");
@@ -106,6 +114,7 @@
         description.push(`${names[type]} ${color === "w" ? (feminine ? "blanca" : "blanco") : (feminine ? "negra" : "negro")}`);
       }
       if (selected) description.push("seleccionada");
+      if (legal) description.push("destino legal");
       if (correct) description.push("destino correcto");
       button.setAttribute("aria-label", description.join(", "));
     }
@@ -228,6 +237,11 @@
     }
     if (!state.selected) {
       announce("Elige primero una de tus piezas.", "retry");
+      paint();
+      return;
+    }
+    if (Chess && !state.legalDestinations.has(square)) {
+      announce("Esa jugada no está permitida en esta posición.", "retry");
       paint();
       return;
     }

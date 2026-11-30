@@ -1,0 +1,92 @@
+.cpu-pagina { padding-bottom: 45px; }
+.cpu-perfil { color: var(--purple-dark, #56367d); font-weight: 750; }
+.cpu-panel {
+  min-width: 0;
+  padding: clamp(16px, 3.2vw, 25px);
+  border: 1px solid var(--rule);
+  border-radius: 17px;
+  background: var(--card, #fff);
+}
+.cpu-panel h2 { font-size: clamp(1.38rem, 2.7vw, 1.85rem); }
+.cpu-progreso {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  width: min(100%, 720px);
+  margin: 18px 0;
+}
+.cpu-progreso > div {
+  padding: 10px clamp(8px, 2vw, 15px);
+  min-width: 0;
+  border: 1px solid #b5c9ad;
+  border-radius: 12px;
+  background: #eff5e8;
+  color: #294628;
+}
+.cpu-progreso dt {
+  font-size: clamp(.75rem, 2.15vw, .98rem);
+  font-weight: 740;
+  overflow-wrap: anywhere;
+}
+.cpu-progreso dd {
+  font: 820 clamp(1.15rem, 3.7vw, 1.75rem)/1.23 var(--heading);
+  margin: 3px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.cpu-configuracion { max-width: 720px; }
+.cpu-ajustes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.cpu-ajustes label { display: block; margin: 0 0 4px; font-weight: 750; }
+.cpu-ajustes select {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 11px;
+  background: #fffefa;
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid #bbaf9e;
+  border-radius: 9px;
+}
+.cpu-ajustes select:focus-visible { outline: 3px solid #234663; outline-offset: 2px; }
+#cpu-nivel-ayuda { margin: 12px 0 16px; color: var(--muted); }
+.cpu-partida {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .84fr);
+  align-items: start;
+  gap: clamp(12px, 3vw, 31px);
+}
+.cpu-juego { min-width: 0; width: 100%; max-width: 548px; }
+.cpu-tablero .board-grid { grid-template-rows: repeat(8, minmax(0, 1fr)); }
+.cpu-tablero .ultima-jugada { background: #e4d294; }
+.cpu-tablero .ultima-jugada.dark { background: #bca362; }
+.cpu-tablero .cpu-jaque { background: #f4a7a0; }
+.cpu-tablero .cpu-elegida::before,
+.cpu-tablero .cpu-pista::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px solid #234663;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.cpu-tablero .cpu-pista::before { inset: 5px; border-style: dashed; }
+.cpu-tablero .square:focus-visible::after { z-index: 3; }
+.cpu-detalle { margin: 0 0 5px; color: var(--muted); font-weight: 740; }
+.cpu-partida-panel .feedback { min-height: 0; margin: 10px 0; }
+.cpu-pistas-restantes { margin: 11px 0 6px; color: #275b3b; font-weight: 750; }
+.cpu-acciones { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.cpu-acciones .button { min-height: 44px; }
+.cpu-acciones button:disabled { opacity: .62; cursor: default; }
+.cpu-coronacion { margin: 12px 0 0; }
+.cpu-coronacion legend { font-weight: 800; }
+@media (max-width: 725px) {
+  .cpu-partida { grid-template-columns: minmax(0, 1fr); }
+  .cpu-juego { margin-inline: auto; }
+}
+@media (max-width: 390px) {
+  .cpu-ajustes { grid-template-columns: minmax(0, 1fr); }
+}

@@ -11,7 +11,10 @@
     return;
   }
 
-  const visitas = { clase: "clase/#retos", aleatorias: "clase/#aleatorias", torneos: "clase/#torneos", problemas: "problemas/" };
+  const visitas = {
+    clase: "clase/#retos", aleatorias: "clase/#aleatorias", torneos: "clase/#torneos", problemas: "problemas/",
+    cpu: "cpu/", otrasClases: "otras-clases/",
+  };
   for (const link of document.querySelectorAll("[data-piloto-destino]")) {
     const destino = link.dataset.pilotoDestino;
     const target = Object.hasOwn(visitas, destino) ? new URL(visitas[destino], portal) : new URL(portal);

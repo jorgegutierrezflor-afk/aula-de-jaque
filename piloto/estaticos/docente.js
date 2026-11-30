@@ -307,7 +307,9 @@
     const group = data.alumnos.filter((student) => student.grupoId === groupId);
     const knownCourses = [...new Set(group.map(courseName))].sort(courses.compare);
     if (!knownCourses.includes(selectedCourse)) selectedCourse = "";
-    field("cursos-sugeridos").replaceChildren(...knownCourses.map((course) => new Option(course, course)));
+    const classes = ["1ºA", "1ºB", "2º", "3º", "4º", "5º", "6ºA", "6ºB"];
+    const suggestions = [...new Set([...classes, ...knownCourses])];
+    field("cursos-sugeridos").replaceChildren(...suggestions.map((course) => new Option(course, course)));
     options(field("filtro-curso"), [
       { value: "", label: "Todos los cursos y grupos" },
       ...knownCourses.map((course) => ({ value: course, label: course })),

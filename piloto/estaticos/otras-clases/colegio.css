@@ -1,0 +1,159 @@
+.colegio-cabecera {
+  gap: 1rem;
+}
+
+.colegio-enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--purple-dark);
+  font-weight: 800;
+  text-align: right;
+}
+
+.colegio-enlace:hover {
+  text-decoration: underline;
+}
+
+.colegio-pagina {
+  padding-block: clamp(2rem, 6vw, 4.5rem);
+  color: var(--panel-ink);
+}
+
+.colegio-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.colegio-cabeza em {
+  color: var(--purple);
+}
+
+.colegio-cabeza p {
+  margin-top: .75rem;
+  color: var(--panel-muted);
+  font-size: 1.08rem;
+}
+
+.colegio-actualizar {
+  min-height: 44px;
+}
+
+.colegio-estado:empty {
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+}
+
+.colegio-cursos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  list-style: none;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+}
+
+.colegio-cursos[data-docente] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.colegio-curso {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--panel-rule);
+  border-radius: 1.1rem;
+  box-shadow: 0 4px 10px #24223d09;
+}
+
+.colegio-curso:nth-child(2n) { --curso-tono: #dff3ea; --curso-texto: #1e503a; }
+.colegio-curso:nth-child(3n) { --curso-tono: #ffedce; --curso-texto: #693e11; }
+.colegio-curso:nth-child(5n) { --curso-tono: #fbe4eb; --curso-texto: #73334c; }
+
+.colegio-curso h2 {
+  padding: 1.15rem 1.2rem;
+  color: var(--curso-texto, var(--purple-dark));
+  background: var(--curso-tono, #eee6fb);
+  font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+}
+
+.colegio-datos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem;
+  padding: 1rem 1.05rem;
+  margin: 0;
+}
+
+.colegio-datos > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: .12rem;
+}
+
+.colegio-datos dt {
+  color: var(--panel-muted);
+  font-weight: 700;
+  font-size: .8rem;
+}
+
+.colegio-datos dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.colegio-detalles {
+  padding: 0 1.05rem 1rem;
+}
+
+.colegio-detalles summary {
+  display: list-item;
+  padding-block: .65rem;
+  cursor: pointer;
+  min-height: 44px;
+  color: var(--purple-dark);
+  font-weight: 800;
+}
+
+.colegio-tabla {
+  overflow-x: auto;
+  border: 1px solid var(--panel-rule);
+  border-radius: .65rem;
+}
+
+.colegio-tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+
+.colegio-tabla th, .colegio-tabla td {
+  text-align: left;
+  padding: .55rem .6rem;
+  border-bottom: 1px solid var(--panel-rule);
+  white-space: nowrap;
+}
+
+.colegio-tabla thead th { background: #f6f3fb; }
+.colegio-tabla tr:last-child td { border-bottom: 0; }
+.colegio-sin-perfiles { margin-top: .35rem; color: var(--panel-muted); }
+
+@media (max-width: 900px) {
+  .colegio-cursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .colegio-cursos[data-docente] { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 450px) {
+  .colegio-cursos { grid-template-columns: minmax(0, 1fr); }
+}

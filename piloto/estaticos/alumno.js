@@ -189,6 +189,7 @@
       listRow("Monedas de Jaque", format(profile.monedas)),
       listRow("Experiencia", format(profile.experiencia) + " XP"),
       listRow("Puntos de competición", format(profile.puntos)),
+      listRow("Nivel CPU", format(profile.nivelCpu ?? 1) + " de 50"),
     );
     byId("progreso").replaceChildren(listRow("Actividades completadas", format(profile.completadas)));
     const badges = (profile.insignias || []).map((item) => node("li", "", "✦ " + item));

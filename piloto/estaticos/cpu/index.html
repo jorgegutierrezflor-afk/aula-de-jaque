@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Juega contra la CPU · Aula de Jaque</title>
+  <link rel="stylesheet" href="../estilos.css">
+  <link rel="stylesheet" href="../portada.css">
+  <link rel="stylesheet" href="../apariencia-tablero.css">
+  <link rel="stylesheet" href="cpu.css">
+  <script src="../clase/motor-ajedrez.js" defer></script>
+  <script src="../apariencia-tablero.js" defer></script>
+  <script src="../presencia.js" defer></script>
+  <script src="motor-cpu.js" defer></script>
+  <script src="cpu.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="contenedor header-inner">
+      <a class="brand" href="../#perfil">
+        <span class="brand-icon chess" aria-hidden="true">♞</span>
+        <span><strong>Aula de Jaque</strong><small>CEIP Vicente Tofiño</small></span>
+      </a>
+      <a class="cpu-perfil" href="../#perfil">Mi perfil</a>
+    </div>
+  </header>
+
+  <main class="contenedor inner-page cpu-pagina" id="contenido" tabindex="-1">
+    <a class="back-link" href="../#perfil"><span aria-hidden="true">←</span> Mi perfil</a>
+    <h1>Juega contra <em>la CPU</em></h1>
+    <p class="page-lead">Practica a tu ritmo en 50 niveles. Tu progreso se guarda en tu perfil.</p>
+
+    <section class="cpu-panel" id="cpu-acceso">
+      <p class="feedback" id="cpu-acceso-mensaje" role="status">Cargando tu progreso…</p>
+      <a class="button secondary" id="cpu-entrar" href="../?ir=cpu#perfil" hidden>Entrar con mi código</a>
+      <button class="button secondary" id="cpu-recargar" type="button" hidden>Volver a intentar</button>
+    </section>
+
+    <div id="cpu-area" hidden>
+      <dl class="cpu-progreso" aria-label="Mi progreso contra el ordenador">
+        <div><dt>Nivel recomendado</dt><dd id="cpu-nivel-recomendado">1 de 50</dd></div>
+        <div><dt>Partidas</dt><dd id="cpu-total-partidas">0</dd></div>
+        <div><dt>Victorias</dt><dd id="cpu-total-victorias">0</dd></div>
+      </dl>
+
+      <form id="cpu-configuracion" class="cpu-panel cpu-configuracion">
+        <h2>Prepara tu partida</h2>
+        <div class="cpu-ajustes">
+          <div>
+            <label for="cpu-nivel">Nivel del ordenador</label>
+            <select id="cpu-nivel" aria-describedby="cpu-nivel-ayuda">
+              <option id="cpu-opcion-recomendada" value="recomendado">Nivel recomendado</option>
+            </select>
+          </div>
+          <div>
+            <label for="cpu-color">Tus piezas</label>
+            <select id="cpu-color">
+              <option value="w">Blancas</option>
+              <option value="b">Negras</option>
+            </select>
+          </div>
+        </div>
+        <p id="cpu-nivel-ayuda">Gana en tu nivel recomendado para avanzar. También puedes elegir cualquier nivel para practicar.</p>
+        <button class="button primary" id="cpu-empezar" type="submit">Empezar partida</button>
+      </form>
+
+      <div id="cpu-partida" class="cpu-partida" hidden>
+        <div class="cpu-juego">
+          <div id="cpu-tablero" class="board-frame cpu-tablero" role="group" aria-label="Tablero de ajedrez" aria-describedby="cpu-uso-tablero"></div>
+          <p id="cpu-uso-tablero" class="board-tip">Toca una pieza y luego una casilla verde o un aro de captura. Con el teclado, usa las flechas e Intro.</p>
+          <fieldset class="cpu-panel cpu-coronacion" id="cpu-coronar" hidden>
+            <legend>¿En qué se convierte tu peón?</legend>
+            <div class="cpu-acciones">
+              <button class="button secondary" type="button" data-cpu-coronar="q">Dama</button>
+              <button class="button secondary" type="button" data-cpu-coronar="r">Torre</button>
+              <button class="button secondary" type="button" data-cpu-coronar="b">Alfil</button>
+              <button class="button secondary" type="button" data-cpu-coronar="n">Caballo</button>
+              <button class="button secondary" id="cpu-cancelar-coronacion" type="button">Cancelar</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <section class="cpu-panel cpu-partida-panel" aria-labelledby="cpu-turno">
+          <p class="cpu-detalle" id="cpu-detalle"></p>
+          <h2 id="cpu-turno" tabindex="-1">Tu turno</h2>
+          <p class="feedback" id="cpu-mensaje" role="status" aria-atomic="true"></p>
+          <div id="cpu-pistas">
+            <p id="cpu-pistas-restantes" class="cpu-pistas-restantes" role="status">Te quedan 3 pistas.</p>
+            <div class="cpu-acciones">
+              <button class="button secondary" id="cpu-pista" type="button" aria-describedby="cpu-pistas-restantes">Pedir una pista</button>
+              <button class="button secondary" id="cpu-rendirse" type="button">Rendirme</button>
+            </div>
+          </div>
+          <div id="cpu-fin" hidden>
+            <p class="feedback" id="cpu-guardado" role="status" aria-atomic="true"></p>
+            <div class="cpu-acciones">
+              <button class="button secondary" id="cpu-reintentar" type="button" hidden>Guardar de nuevo</button>
+              <button class="button primary" id="cpu-nueva" type="button">Nueva partida</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="contenedor footer-inner"><span><strong>Aula de Jaque</strong> · CEIP Vicente Tofiño</span></div></footer>
+</body>
+</html>

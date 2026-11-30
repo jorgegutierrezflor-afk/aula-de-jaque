@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practica ajedrez desde cero, prueba tus jugadas y pregunta al entrenador de Aula de Jaque.">
+  <title>Juega con el entrenador · Aula de Jaque</title>
+  <link rel="stylesheet" href="../estilos.css">
+  <link rel="stylesheet" href="../portada.css">
+  <link rel="stylesheet" href="entrenador.css">
+  <script src="../motor-ajedrez.js" defer></script>
+  <script src="consejos.js" defer></script>
+  <script src="entrenador.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="contenedor header-inner entrenador-cabecera">
+      <a class="brand" href="../">
+        <span class="brand-icon chess" aria-hidden="true">♞</span>
+        <span><strong>Aula de Jaque</strong><small>CEIP Vicente Tofiño</small></span>
+      </a>
+      <a class="entrenador-volver" href="../#aprende?movimientos">Aprende a mover las piezas</a>
+    </div>
+  </header>
+
+  <main class="contenedor entrenador-pagina" id="contenido" tabindex="-1">
+    <section class="entrenador-hero" aria-labelledby="entrenador-titulo">
+      <div>
+        <h1 id="entrenador-titulo">Juega con el <em>entrenador</em></h1>
+        <p>Juega una partida tranquila o practica una regla. Si tienes dudas, pregúntale al entrenador.</p>
+        <a class="entrenador-salto-chat" href="#entrenador-chat-titulo">Ir al chat del entrenador</a>
+      </div>
+      <div class="entrenador-modos">
+        <label for="entrenador-modo">Qué quieres practicar</label>
+        <select id="entrenador-modo">
+          <option value="partida">Partida de práctica</option>
+          <option value="caballo">Salta con el caballo</option>
+          <option value="captura">Captura con la torre</option>
+          <option value="jaque">Sal del jaque</option>
+          <option value="enroque">Enroca con el rey</option>
+          <option value="al-paso">Captura al paso</option>
+          <option value="coronacion">Corona un peón</option>
+        </select>
+        <button type="button" class="button secondary" id="entrenador-reiniciar">Reiniciar el tablero</button>
+      </div>
+    </section>
+
+    <div class="entrenador-layout">
+      <section class="entrenador-panel entrenador-juego" aria-labelledby="entrenador-tablero-titulo">
+        <h2 id="entrenador-tablero-titulo">Tablero de entrenamiento</h2>
+        <p id="entrenador-objetivo"></p>
+        <p class="entrenador-estado" id="entrenador-estado" role="status" aria-atomic="true"></p>
+        <p class="sr-only" id="entrenador-tablero-ayuda">Elige una pieza blanca y toca una casilla marcada en verde. También puedes moverte con las flechas y pulsar Intro.</p>
+        <div class="board-frame entrenador-marco">
+          <div class="board-ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+          <div class="board-grid entrenador-tablero" id="entrenador-tablero" role="group" aria-label="Tablero de ajedrez" aria-describedby="entrenador-tablero-ayuda"></div>
+          <div class="board-files" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+        </div>
+        <div class="entrenador-acciones">
+          <button class="button secondary" type="button" id="entrenador-pista">Dame una pista</button>
+          <button class="button primary" type="button" id="entrenador-siguiente" hidden>Siguiente ejercicio</button>
+        </div>
+      </section>
+
+      <section class="entrenador-panel entrenador-chat" aria-labelledby="entrenador-chat-titulo">
+        <h2 id="entrenador-chat-titulo" tabindex="-1">Habla con el entrenador</h2>
+        <p class="entrenador-chat-nota">Haz una pregunta breve sobre ajedrez o toca un ejemplo. Los mensajes se quedan en esta página.</p>
+        <ol class="entrenador-mensajes" id="entrenador-mensajes" aria-label="Conversación" role="log" aria-live="polite" aria-atomic="false"></ol>
+        <div class="entrenador-sugerencias" id="entrenador-sugerencias" aria-label="Preguntas sugeridas">
+          <button type="button">¿Qué puedo mover?</button>
+          <button type="button">¿Qué es el jaque?</button>
+          <button type="button">¿Cómo se enroca?</button>
+          <button type="button">Quiero practicar una captura</button>
+        </div>
+        <form class="entrenador-form" id="entrenador-form">
+          <label for="entrenador-pregunta">Tu pregunta</label>
+          <div>
+            <input id="entrenador-pregunta" type="text" required maxlength="160" autocomplete="off" placeholder="Por ejemplo, ¿puedo mover e2 a e4?">
+            <button class="button primary" type="submit">Enviar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <noscript><p>Activa JavaScript para practicar en el tablero del entrenador.</p></noscript>
+  </main>
+
+  <dialog class="entrenador-dialogo" id="entrenador-coronacion" aria-labelledby="entrenador-coronacion-titulo">
+    <h2 id="entrenador-coronacion-titulo">¿En qué conviertes tu peón?</h2>
+    <div class="entrenador-acciones" id="entrenador-coronacion-piezas"></div>
+    <button class="button secondary" type="button" id="entrenador-coronacion-cancelar">Cancelar</button>
+  </dialog>
+</body>
+</html>
